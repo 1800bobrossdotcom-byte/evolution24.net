@@ -27,6 +27,8 @@ const TAB = [
   ['105-F', 'VACANT', '', 1700, '', '', '', '', '', ''],                         // no rent in the sheet: null
   [14, 'VACANT', '', 1850, 1850, 'Commercial', '', '', '', ''],                  // a shop, by its "# of Beds": kept, as commercial
   ['TOTAL', '', '', '', '', '', '', '', '', ''],
+  ['STORAGE UNITS:', 'NAME ', 'APARTMENT UNIT #', 'RENT CHARGE/Monthly', '', '', '', '', '', ''],   // a storage section:
+  [12, 'Vacant', '403RV', 35, '', '', '', '', '', ''],                           // a locker, not a home, though it says Vacant
 ];
 
 const tests = [];

@@ -56,6 +56,8 @@ const TABS = {
 };
 const SHEET_ID = '1YNx2XbJUaOh2_Hva4guDibWJsYWQf3haY-VQWugqqwo';   // LEASE WORKSHEETS 2026
 const NOT_A_HOME = /spot|garage|parking|storage|office|airbnb|total/i;   // never listed
+// The heading of a parking or storage section, below a building's homes: the homes end there.
+const SECTION_NOT_HOMES = /^\s*(parking|storage)\b|garage\s*:/i;
 const COMMERCIAL = /commercial/i;                                          // listed as commercial space, apart from homes
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const ZONE = 'America/New_York';
@@ -108,7 +110,9 @@ function readBuilding_(rows, spec, month) {
   const recent = [0, 1, 2].map((k) => ((month - k - 1 + 12) % 12) + 1);
   const out = [];
   const seen = {};
+  let done = false;   // past a parking or storage section's heading: nothing more is a home
   rows.slice(h + 1).forEach((r) => {
+    if (done || SECTION_NOT_HOMES.test(String(r[0] || ''))) { done = true; return; }
     const name = unitName_(r[0]);
     const rent = total >= 0 && typeof r[total] === 'number' && r[total] > 0 ? Math.round(r[total]) : null;
     if (name in seen) { if (seen[name] && seen[name].rent === null && rent) seen[name].rent = rent; return; }

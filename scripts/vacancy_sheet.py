@@ -45,6 +45,8 @@ TABS = {
     "charlotte-square": dict(tab="50 Charlotte Sq 2026"),     # its own site; the price range on ours comes from here
 }
 NOT_A_HOME = re.compile(r"spot|garage|parking|storage|office|airbnb|total", re.I)    # never listed
+# The heading of a parking or storage section, below a building's homes: the homes end there.
+SECTION_NOT_HOMES = re.compile(r"^\s*(parking|storage)\b|garage\s*:", re.I)
 COMMERCIAL = re.compile(r"commercial", re.I)          # listed, as commercial space, not as a home
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
@@ -114,6 +116,11 @@ def read_building(ws, spec, today):
     recent = {(today.month - k - 1) % 12 + 1 for k in range(3)}          # this month and the two before
     out, seen = [], {}
     for r in rows[h + 1:]:
+        # A parking or storage section ("PARKING GARAGE:", "STORAGE UNITS:", "PARKING LOT (21)")
+        # comes after a building's homes: nothing under it is a home, even a row whose own cells
+        # say only a number and "Vacant" (Water Street's storage lockers 12-15, November 2026).
+        if SECTION_NOT_HOMES.search(str(r[0] or "")):
+            break
         name = unit_name(r[0])
         rent = r[total] if total is not None and isinstance(r[total], (int, float)) and r[total] > 0 else None
         if name in seen and seen[name] is not None and seen[name].get("rent") is None and rent:
