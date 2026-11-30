@@ -342,18 +342,6 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "128"
-    }
-   ],
-   "destination": "/properties/biltmore/#units",
-   "permanent": true
-  },
-  {
-   "source": "/unit-detail/",
-   "has": [
-    {
-     "type": "query",
-     "key": "uid",
      "value": "131"
     }
    ],
@@ -370,6 +358,30 @@
     }
    ],
    "destination": "/properties/biltmore/#units",
+   "permanent": true
+  },
+  {
+   "source": "/unit-detail/",
+   "has": [
+    {
+     "type": "query",
+     "key": "uid",
+     "value": "167"
+    }
+   ],
+   "destination": "/properties/181-st-paul-street/#units",
+   "permanent": true
+  },
+  {
+   "source": "/unit-detail/",
+   "has": [
+    {
+     "type": "query",
+     "key": "uid",
+     "value": "16"
+    }
+   ],
+   "destination": "/properties/2215-james-street/#units",
    "permanent": true
   },
   {

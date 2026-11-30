@@ -129,7 +129,7 @@
      "beds": 1,
      "baths": 1,
      "sqft": 775,
-     "rent": 1795
+     "rent": 1750
     },
     {
      "uid": 68,
@@ -203,15 +203,6 @@
    ],
    "units": [
     {
-     "uid": 128,
-     "unit": "10",
-     "beds": 0,
-     "baths": 1,
-     "sqft": 365,
-     "rent": 1150,
-     "note": "Furnished"
-    },
-    {
      "uid": 131,
      "unit": "12B",
      "beds": 0,
@@ -253,7 +244,16 @@
     "Tall windows",
     "Exposed brick"
    ],
-   "units": [],
+   "units": [
+    {
+     "uid": 167,
+     "unit": "3E",
+     "beds": 1,
+     "baths": 1,
+     "sqft": 1050,
+     "rent": 1525
+    }
+   ],
    "geo": [
     43.16032,
     -77.61054
@@ -299,7 +299,7 @@
     2195,
     3695
    ],
-   "rent_as_of": "2026-11-27",
+   "rent_as_of": "2026-11-30",
    "leasing": {
     "name": "Tatum Hartmann",
     "phone": "(585) 748-5588",
@@ -332,7 +332,15 @@
     "Parking lot",
     "Garage parking available"
    ],
-   "units": [],
+   "units": [
+    {
+     "uid": 16,
+     "unit": "2",
+     "beds": 1,
+     "baths": 1,
+     "rent": 1495
+    }
+   ],
    "geo": [
     43.06845,
     -76.11633
@@ -402,7 +410,7 @@
      "unit": "2",
      "beds": 3,
      "baths": 1,
-     "rent": 2200
+     "rent": 2400
     }
    ],
    "geo": [
