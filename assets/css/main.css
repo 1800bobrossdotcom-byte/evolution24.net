@@ -934,6 +934,7 @@ html:has(.deal[open]) { overflow: hidden; }
 }
 
 /* ---- The holiday deals page (/deals/) */
+.hd-first { padding-top: clamp(20px, 3vw, 36px); }
 .hd-offer { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center;
   padding: clamp(28px, 5vw, 56px); border-radius: 14px; background: var(--ink); color: var(--on-ink); border: 1px solid var(--line-ink); }
 .hd-figs { display: flex; align-items: center; gap: clamp(12px, 2vw, 24px); flex-wrap: wrap; }

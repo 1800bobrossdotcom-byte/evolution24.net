@@ -1031,7 +1031,7 @@ def deals_page():
             f'<span class="hd-kind">{u["beds"]} bed{" + den" if u.get("den") else ""} · {u["sqft"]:,} sq ft'
             f'{" · Income-restricted" if u.get("ami") else ""}</span><span class="hd-rent">{money(u["rent"])}<small>/mo</small></span>{icon("ext")}</a></li>'
             for u in CS_HOLIDAY["units"])
-        cs_rows = f"""<section class="section" id="charlotte-square">
+        cs_rows = f"""<section class="section section--tight" id="charlotte-square">
   <div class="wrap">
     <p class="label" data-reveal>Charlotte Square · East End, Rochester</p>
     <h2 data-reveal class="i1">Holiday pricing, <em>and the deal.</em></h2>
@@ -1040,28 +1040,29 @@ def deals_page():
     <p class="hd-note" data-reveal>Holiday prices while available, through {deal_day(HOLIDAY_UNTIL)}. Unit numbers link to Charlotte Square’s own availability page, where each one has an Apply button.</p>
   </div>
 </section>"""
-    body = f"""{page_hero('Holiday deals', 'Holiday *savings.*', f'{esc(PROMO["headline"])} and {esc(PROMO["plus"])}, on new leases signed by {deal_day(PROMO_UNTIL)}, at every Evolution24 building.', trail)}
-<section class="section">
+    cs_line = f' Plus holiday pricing at Charlotte Square, from {money(cs[0])} a month.' if cs else ''
+    body = f"""{page_hero('Holiday deals', 'Holiday *savings.*', f'{esc(PROMO["headline"])} and {esc(PROMO["plus"])}, on new leases signed by {deal_day(PROMO_UNTIL)}, at every Evolution24 building.{cs_line}', trail)}
+<section class="section section--tight hd-first">
   <div class="wrap">
     <div class="hd-offer on-ink" data-reveal>
       <div class="hd-figs"><p class="hd-fig"><span>$500</span><small>off your first month</small></p><p class="hd-plus">+</p><p class="hd-fig"><span>$100</span><small>Visa gift card</small></p></div>
       <div class="hd-copy">
         <p class="label">December 1 to {deal_day(PROMO_UNTIL)}</p>
         <p class="hd-terms">On new leases signed by {deal_day(PROMO_UNTIL)}, at every building we manage in Rochester, Syracuse, Manlius and Geneva, Charlotte Square included.</p>
-        <div class="hero-actions"><a class="btn btn--solid" href="#homes">See the homes {icon('arrow')}</a><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a></div>
+        <div class="hero-actions"><a class="btn btn--solid" href="#homes">See the homes {icon('arrow')}</a>{f'<a class="btn" href="#charlotte-square">Charlotte Square pricing</a>' if cs else ''}<a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a></div>
         <p class="hd-small">{promo_small()}</p>
       </div>
     </div>
   </div>
 </section>
-<section class="section" id="homes">
+{cs_rows}
+<section class="section section--tight" id="homes">
   <div class="wrap">
-    <p class="label" data-reveal>Available now</p>
+    <p class="label" data-reveal>Available now · every other building</p>
     <h2 data-reveal class="i1">Sign for one <em>this month.</em></h2>
     <div data-reveal>{unit_filters(ALL_UNITS, 'deal-units')}{units_table(ALL_UNITS, group='deal-units', note=False)}</div>
   </div>
 </section>
-{cs_rows}
 {cta_block(title="Ask about the *deal*.")}"""
     return page(url="/deals/", title="Holiday Deals: $500 Off + a $100 Visa Gift Card | Evolution24 Properties",
                 desc=fit(f"{PROMO['headline']} and {PROMO['plus']} on new leases signed by {deal_day(PROMO_UNTIL)} at every Evolution24 apartment building in Rochester, Syracuse, Manlius and Geneva, NY."),
