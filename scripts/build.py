@@ -34,6 +34,16 @@ MAILTO = "mailto:" + ",".join(EMAILS)      # one tap writes to both
 INDEXNOW_KEY = "09eb2f4f51d43e29a627de21d0fdfacf"
 INSTAGRAM = "evolution24properties"
 INSTAGRAM_URL = f"https://www.instagram.com/{INSTAGRAM}/"
+FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61596920452144"   # the Evolution24 Properties Page
+
+
+def social_links(cls, labels=False):
+    """Instagram and Facebook, as icons (with their names where labels is set)."""
+    out = []
+    for name, url, label in (("instagram", INSTAGRAM_URL, "Instagram"), ("facebook", FACEBOOK_URL, "Facebook")):
+        text = f"<span>{label}</span>" if labels else ""
+        out.append(f'<a href="{url}" rel="noopener" target="_blank" aria-label="{NAME} on {label}">{icon(name)}{text}</a>')
+    return f'<span class="{cls}">{"".join(out)}</span>'
 
 
 def emails_html(sep=" or "):
@@ -291,6 +301,7 @@ def icon(name):
         "box": '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
         "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
         "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+        "facebook": '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M15.5 7.5h-1.7c-1.5 0-2.3.9-2.3 2.4V21M9.2 13h5.6"/>',
         "pin": '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
         "ext": '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
         "camera": '<path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H7l1.6-2.2h6.8L17 7h2.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.6"/>',
@@ -503,7 +514,7 @@ def org_node():
         "areaServed": [{"@type": "City", "name": n, "containedInPlace": {"@type": "State", "name": "New York"}}
                        for n in ("Rochester", "Syracuse", "Manlius", "Geneva")],
         "knowsAbout": ["Apartment rentals", "Property management", "Furnished apartments", "Loft apartments"],
-        "sameAs": ["https://www.charlottesquareroc.com/", INSTAGRAM_URL],
+        "sameAs": ["https://www.charlottesquareroc.com/", INSTAGRAM_URL, FACEBOOK_URL],
     }
 
 
@@ -638,6 +649,7 @@ def page(*, url, title, desc, body, graph=(), crumbs=None, og=None, preload=None
     <nav class="nav" aria-label="Main">{nav}</nav>
     <div class="header-cta">
       {deal_chip() if url not in ("/privacy/", "/404.html") else ""}
+      {social_links("header-social")}
       <a class="btn" href="{PORTAL}" rel="noopener">Residents</a>
       <button class="menu-btn" type="button" aria-label="Menu" aria-controls="drawer" aria-expanded="false"><span></span><span></span></button>
     </div>
@@ -647,6 +659,7 @@ def page(*, url, title, desc, body, graph=(), crumbs=None, og=None, preload=None
   {drawer}
   <div class="d-foot">
     <a class="btn btn--solid" href="{PORTAL}" rel="noopener">Resident portal</a>
+    {social_links("d-social", labels=True)}
     <a href="tel:{PHONE_TEL}">{PHONE}</a>
     <span>{OFFICE['street']}, {OFFICE['city']}, NY {OFFICE['zip']}</span>
   </div>
@@ -674,7 +687,8 @@ def footer():
         <a href="/" aria-label="{NAME}, home">{logo_stacked(False)}</a>
         <p>A family-owned property management company with apartments across Rochester, Syracuse and Geneva, New York.</p>
         <p><a href="tel:{PHONE_TEL}">{PHONE}</a><br>{emails_html("<br>")}<br>{OFFICE['street']}, {OFFICE['city']}, NY {OFFICE['zip']}</p>
-        <p><a class="foot-social" href="{INSTAGRAM_URL}" rel="noopener">{icon('instagram')}<span>@{INSTAGRAM}</span></a></p>
+        <p class="foot-socials"><a class="foot-social" href="{INSTAGRAM_URL}" rel="noopener">{icon('instagram')}<span>@{INSTAGRAM}</span></a>
+        <a class="foot-social" href="{FACEBOOK_URL}" rel="noopener">{icon('facebook')}<span>Facebook</span></a></p>
       </div>
       {by_region}
     </div>
@@ -2221,6 +2235,7 @@ def llms():
              f"- Phone: {PHONE}",
              f"- Email: {', '.join(EMAILS)}",
              f"- Instagram: {INSTAGRAM_URL}",
+             f"- Facebook: {FACEBOOK_URL}",
              f"- Residents pay rent and request maintenance at {PORTAL}",
              f"- Pets: up to two per apartment; ${PET_DEPOSIT} non-refundable deposit and ${PET_FEE} a month per pet.",
              "- Rent is paid by check, money order or online. Cash is not accepted.", "",

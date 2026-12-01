@@ -161,12 +161,21 @@ html.is-intro .hero [data-rise] { animation-delay: calc(var(--i, 0) * 110ms + 2.
 .site-header.is-hidden { transform: translateY(-100%); }
 .site-header .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; position: relative; }
 .nav { display: flex; align-items: center; gap: 30px; }
-@media (max-width: 1300px) { .nav { gap: 20px; } .nav a { letter-spacing: .12em; } }   /* six links still fit on one line */
-.nav a { font: 600 13px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; padding: 8px 0; position: relative; }
+@media (max-width: 1500px) { .nav { gap: 22px; } .nav a { letter-spacing: .12em; } }   /* six links and the social icons on one line */
+@media (max-width: 1300px) { .nav { gap: 16px; } .nav a { letter-spacing: .08em; font-size: 12.5px; } .site-header .wrap { gap: 16px; } }
+.nav a { font: 600 13px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; padding: 8px 0; position: relative; white-space: nowrap; }
 .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--tan); transform: scaleX(0); transform-origin: 100% 50%; transition: transform .4s var(--ease); }
 .nav a:hover::after, .nav a[aria-current="page"]::after { transform: scaleX(1); transform-origin: 0 50%; }
 .header-cta { display: flex; gap: 10px; align-items: center; }
 .header-cta .btn { min-height: 40px; padding: 0 16px; font-size: 12px; }
+/* Instagram and Facebook: round icon buttons beside Residents; in the menu on a phone. */
+.header-social { display: flex; gap: 2px; }
+.header-social a { display: grid; place-items: center; width: 36px; height: 40px; border-radius: 50%; color: inherit; transition: background .3s, color .3s; }
+.header-social a:hover, .header-social a:focus-visible { background: rgba(229, 230, 211, .12); color: var(--tan); }
+.header-social svg { width: 20px; height: 20px; }
+.d-social { display: flex; gap: 18px; }
+.d-social a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--on-ink); text-decoration: none; }
+.d-social svg { width: 22px; height: 22px; flex: none; }
 .menu-btn { display: none; width: 48px; height: 48px; border: 1px solid var(--line-ink); border-radius: 50%; background: none; cursor: pointer; position: relative; }
 .menu-btn span { position: absolute; left: 14px; right: 14px; height: 1.5px; background: var(--cream); transition: transform .4s var(--ease), opacity .3s; }
 .menu-btn span:nth-child(1) { top: 19px; } .menu-btn span:nth-child(2) { top: 27px; }
@@ -180,7 +189,7 @@ html.is-intro .hero [data-rise] { animation-delay: calc(var(--i, 0) * 110ms + 2.
 .drawer .d-foot .btn { justify-self: start; }
 body.menu-open { overflow: hidden; }
 @media (max-width: 1199px) { .nav, .header-cta .btn--ghost-lg { display: none; } .menu-btn { display: block; } }
-@media (max-width: 520px) { .header-cta .btn { display: none; } .brand svg { height: 40px; } }
+@media (max-width: 520px) { .header-cta .btn, .header-social { display: none; } .brand svg { height: 40px; } }
 
 /* ---------- Hero (home) ---------- */
 .hero { position: relative; min-height: max(640px, 100svh); display: grid; align-items: end; overflow: hidden; background: var(--ink); color: var(--on-ink); }
@@ -799,8 +808,9 @@ body.lb-open { overflow: hidden; }
 }
 @media print { .site-header, .intro, .drawer, .hero-media, .lightbox { display: none !important; } }
 
+.foot-socials { display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .foot-social { display: inline-flex; align-items: center; gap: 8px; line-height: 1; }
-.foot-social svg { width: 18px; height: 18px; flex: none; }
+.foot-social svg { width: 18px; height: 18px; flex: none; margin: 0; }   /* not the logo's margin */
 
 /* ---------- The leasing special (data/deals.json): a dialog once a visit, a header button that brings
    it back, a line above the units tables and a tag on each special rent. ---------- */
@@ -921,6 +931,17 @@ html:has(.deal[open]) { overflow: hidden; }
 @media (max-width: 860px) {
   .cx-pics, .cx-band { grid-template-columns: minmax(0, 1fr); }
   .cx-band-tx { padding: 4px 8px 12px; }
+}
+
+/* ---- The header, where room is short: it carries the deal chip and the social icons too.
+   Late in the file, so these win over the header's base rules above. */
+@media (min-width: 1200px) and (max-width: 1440px) { .deal-chip span { display: none; } .deal-chip { padding: 0 14px; } }   /* just "Holiday pricing" */
+@media (max-width: 760px) { .deal-chip span { display: none; } .deal-chip { padding: 0 12px; } }
+@media (max-width: 640px) { .header-cta .header-social { display: none; } .header-cta { gap: 6px; } }   /* the icons are in the menu */
+@media (max-width: 400px) {
+  .site-header .wrap { gap: 8px; } .brand svg { height: 32px; } .deal-chip { padding: 0 10px; font-size: 12px; }
+  .menu-btn { width: 44px; height: 44px; } .menu-btn span { left: 12px; right: 12px; }
+  .menu-btn span:nth-child(1) { top: 17px; } .menu-btn span:nth-child(2) { top: 25px; }
 }
 
 /* GENERATED by scripts/build.py: stagger utilities (the CSP forbids inline style attributes). */
