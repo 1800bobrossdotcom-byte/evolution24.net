@@ -98,6 +98,31 @@
       </details>
     </section>
 
+    <section class="panel panel--promo" id="promo-panel" aria-labelledby="promo-title" hidden>
+      <div class="panel__head">
+        <h2 id="promo-title">Holiday email</h2>
+        <span class="panel__note" id="promo-note"></span>
+      </div>
+      <p class="panel__note">$500 off the first month and a $100 Visa gift card, December 1–31. It goes to everyone who has sent an enquiry through the website, except anyone who rents from us now or has a lease starting (read from Rent Manager just before each batch), anyone who unsubscribed or whose address bounced, and our own addresses. Nobody gets it twice.</p>
+      <dl class="promo-counts" id="promo-counts"></dl>
+      <p class="warn" id="promo-warn" hidden></p>
+      <div class="promo-step">
+        <h3>1. Send yourself the test</h3>
+        <p class="panel__note">The real email, marked [Test], to <b id="promo-test-to">gianni@evolution24.net</b>. The list send stays locked until a test has gone in the last week.</p>
+        <button type="button" class="ghost" id="promo-test">Send the test</button>
+        <p class="report-status" id="promo-test-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="promo-step">
+        <h3>2. Send to the list</h3>
+        <p class="panel__note">Type the number of people it’s going to, to confirm. It goes out 50 at a time; keep this page open until it says it’s done.</p>
+        <form class="report-form" id="promo-form">
+          <label class="pick"><span class="sr-only">How many</span><input id="promo-confirm" inputmode="numeric" autocomplete="off" placeholder="Number of people" aria-label="Type the number of people to confirm"></label>
+          <button type="submit" class="primary" id="promo-send" disabled>Send to the list</button>
+        </form>
+        <p class="report-status" id="promo-send-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
     <section class="panel" aria-labelledby="traffic-title">
       <div class="panel__head">
         <h2 id="traffic-title">Traffic</h2>

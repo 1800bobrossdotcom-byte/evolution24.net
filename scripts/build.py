@@ -90,6 +90,15 @@ for _slug, _homes in (DEALS.get("special", {}) if DEAL_ON else {}).items():
                     _u["note"] = _h["detail"]
 CS_LEASING = BY_SLUG["charlotte-square"]["leasing"]   # Charlotte Square's leasing contact, as its own site gives it
 
+# The holiday promotion, from data/deals.json: $500 off the first month and a $100 Visa gift card at
+# every building, between its dates (Rochester's). While it runs it takes the header's chip (a link to
+# /deals/), the popup and the note above each list of homes; the day after until, it is gone.
+PROMO = DEALS.get("holiday_promo") or {}
+_today_ny = dt.datetime.now(ZoneInfo("America/New_York")).date()
+PROMO_FROM = dt.date.fromisoformat(PROMO["from"]) if PROMO else None
+PROMO_UNTIL = dt.date.fromisoformat(PROMO["until"]) if PROMO else None
+PROMO_ON = bool(PROMO and PROMO_FROM <= _today_ny <= PROMO_UNTIL)
+
 # Holiday pricing at Charlotte Square, read from its own site (/api/units carries `holiday` while
 # it runs, and only the holiday homes still open), so the two sites always agree: a home leased
 # there drops off here at the next build, and the promotion ends here when it ends there. The
@@ -602,7 +611,8 @@ def page(*, url, title, desc, body, graph=(), crumbs=None, og=None, preload=None
     current = lambda u: ' aria-current="page"' if (u == url or (u != "/" and url.startswith(u) and "#" not in u)) else ""
     links = [(n, contact if u == "/contact-us/" else u) for n, u in NAV]
     nav = "".join(f'<a href="{u}"{current(u)}>{n}</a>' for n, u in links)
-    drawer = "".join(f'<a class="d-link i{i}" href="{u}">{n}</a>' for i, (n, u) in enumerate(links))
+    drawer_links = ([("Holiday deals", "/deals/")] if PROMO_ON else []) + links
+    drawer = "".join(f'<a class="d-link i{i}" href="{u}">{n}</a>' for i, (n, u) in enumerate(drawer_links))
     return f"""<!doctype html>
 <html lang="en-US">
 <head>
@@ -669,7 +679,7 @@ def page(*, url, title, desc, body, graph=(), crumbs=None, og=None, preload=None
 </main>
 {lightbox() if 'data-photos=' in body and 'class="lightbox"' not in body else ''}
 {footer()}
-{"" if url in ("/privacy/", "/404.html") else deal_dialog()}
+{"" if url in ("/privacy/", "/404.html", "/deals/") else deal_dialog()}
 </body>
 </html>
 """
@@ -863,6 +873,9 @@ def deal_day(d=None):
 
 
 def deal_note():
+    if PROMO_ON:
+        return (f'<p class="deal-note"><b>Holiday savings:</b> {esc(PROMO["headline"])} and {esc(PROMO["plus"])} on new leases '
+                f'signed by {deal_day(PROMO_UNTIL)}. <a href="/deals/">See the holiday deals</a> <span data-deal-left></span></p>')
     if not DEAL_ON:
         return ""
     return (f'<p class="deal-note"><b>Half off your first month</b> on leases signed by {deal_day()}. '
@@ -870,7 +883,10 @@ def deal_note():
 
 
 def deal_chip():
-    """In the header, while the special runs: opens its dialog (or, without JavaScript, the homes)."""
+    """In the header, while the special runs: opens its dialog (or, without JavaScript, the homes).
+    During the holiday promotion it is a tab: a link to /deals/."""
+    if PROMO_ON:
+        return '<a class="deal-chip" href="/deals/"><b>Holiday deals</b><span> · $500 off</span></a>'
     if not DEAL_ON and HOLIDAY_ON:
         return (f'<a class="deal-chip" href="{CS_AVAILABILITY}" rel="noopener" data-deal-open aria-controls="deal">'
                 '<b>Holiday pricing</b><span> · Charlotte Square</span></a>')
@@ -883,6 +899,8 @@ def deal_chip():
 def deal_dialog():
     """The special, as a dialog main.js opens once a visit (the header's deal_chip brings it back).
     Off once its last day has passed, in the build and again in the browser."""
+    if PROMO_ON:
+        return promo_dialog()
     if not DEAL_ON and HOLIDAY_ON:
         return holiday_dialog()
     if not DEAL_ON:
@@ -955,6 +973,99 @@ def holiday_dialog():
     <p class="deal-small">Holiday pricing good through {deal_day(last)}, {last.year}, while available.{ami_note} Leased by Charlotte Square&rsquo;s own office. Equal Housing Opportunity.</p>
   </div>
 </dialog>"""
+
+
+def cs_holiday_from():
+    """Charlotte Square's lowest holiday rent and how many homes, while its holiday pricing runs."""
+    if not HOLIDAY_ON:
+        return None
+    return min(u["rent"] for u in CS_HOLIDAY["units"]), len(CS_HOLIDAY["units"])
+
+
+def promo_small():
+    cs = (" Charlotte Square’s holiday prices while available; its income-restricted (AMI) home has household income limits."
+          if HOLIDAY_ON else "")
+    return f'{esc(PROMO["terms"])}{cs} Equal Housing Opportunity.'
+
+
+def promo_dialog():
+    """The holiday promotion, as the popup (the box ad): the offer, and Charlotte Square's holiday pricing."""
+    last = PROMO_UNTIL
+    cs = cs_holiday_from()
+    rows = ""
+    if cs:
+        rows = (f'<div class="deal-specials"><h3>And at Charlotte Square</h3><ul><li><a href="{CS_AVAILABILITY}" rel="noopener" data-deal-link>'
+                f'<span class="ds-where"><b>Holiday pricing</b>{cs[1]} homes, on top of the $500 and the gift card</span>'
+                f'<span class="ds-rent"><small>from </small>{money(cs[0])}<small>/mo</small></span>{icon("ext")}</a></li></ul></div>')
+    return f"""<dialog class="deal" id="deal" aria-labelledby="deal-title" data-until="{last.isoformat()}">
+  <div class="deal-box">
+    <form method="dialog"><button class="deal-x" aria-label="Close">{icon("close")}</button></form>
+    <p class="label">Holiday savings · Every Evolution24 building</p>
+    <h2 id="deal-title">$500 off your <em>first month.</em></h2>
+    <p class="deal-lead">Plus <b>{esc(PROMO["plus"])}</b>, on new leases signed by <b>{deal_day(last)}</b>.</p>
+    <p class="deal-clock"><span data-deal-left>Ends {deal_day(last)}</span></p>
+    {rows}
+    <div class="deal-actions">
+      <a class="btn btn--solid" href="/deals/" data-deal-link>See the holiday deals {icon("arrow")}</a>
+      <a class="btn" href="tel:{PHONE_TEL}" data-deal-link>Call {PHONE}</a>
+    </div>
+    <p class="deal-small">{promo_small()}</p>
+  </div>
+</dialog>"""
+
+
+def deals_page():
+    """/deals/: the holiday promotion, every home it applies to, and Charlotte Square's holiday pricing.
+    Between promotions it says there is nothing on, and points to the homes."""
+    trail = [("Home", "/"), ("Holiday deals", "/deals/")]
+    cs = cs_holiday_from()
+    if not PROMO_ON:
+        body = f"""{page_hero('Deals', 'No deals *right now.*', 'There is no special offer on at the moment. Every home we have open is on the properties page.', trail)}
+{cta_block()}"""
+        return page(url="/deals/", title="Deals | Evolution24 Properties", desc="Special offers on Evolution24 apartments, when there are any.",
+                    body=body, crumbs=trail)
+    cs_rows = ""
+    if cs:
+        items = "".join(
+            f'<li><a href="{CS_AVAILABILITY}" rel="noopener"><span class="hd-unit">Unit {esc(u["unit"])}</span>'
+            f'<span class="hd-kind">{u["beds"]} bed{" + den" if u.get("den") else ""} · {u["sqft"]:,} sq ft'
+            f'{" · Income-restricted" if u.get("ami") else ""}</span><span class="hd-rent">{money(u["rent"])}<small>/mo</small></span>{icon("ext")}</a></li>'
+            for u in CS_HOLIDAY["units"])
+        cs_rows = f"""<section class="section" id="charlotte-square">
+  <div class="wrap">
+    <p class="label" data-reveal>Charlotte Square · East End, Rochester</p>
+    <h2 data-reveal class="i1">Holiday pricing, <em>and the deal.</em></h2>
+    <p class="lead" data-reveal>At Charlotte Square, {cs[1]} homes are at holiday prices, from {money(cs[0])} a month, and the $500 off and the gift card come on top. Charlotte Square leases from its own office.</p>
+    <ul class="hd-list" data-reveal>{items}</ul>
+    <p class="hd-note" data-reveal>Holiday prices while available, through {deal_day(HOLIDAY_UNTIL)}. Unit numbers link to Charlotte Square’s own availability page, where each one has an Apply button.</p>
+  </div>
+</section>"""
+    body = f"""{page_hero('Holiday deals', 'Holiday *savings.*', f'{esc(PROMO["headline"])} and {esc(PROMO["plus"])}, on new leases signed by {deal_day(PROMO_UNTIL)}, at every Evolution24 building.', trail)}
+<section class="section">
+  <div class="wrap">
+    <div class="hd-offer on-ink" data-reveal>
+      <div class="hd-figs"><p class="hd-fig"><span>$500</span><small>off your first month</small></p><p class="hd-plus">+</p><p class="hd-fig"><span>$100</span><small>Visa gift card</small></p></div>
+      <div class="hd-copy">
+        <p class="label">December 1 to {deal_day(PROMO_UNTIL)}</p>
+        <p class="hd-terms">On new leases signed by {deal_day(PROMO_UNTIL)}, at every building we manage in Rochester, Syracuse, Manlius and Geneva, Charlotte Square included.</p>
+        <div class="hero-actions"><a class="btn btn--solid" href="#homes">See the homes {icon('arrow')}</a><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a></div>
+        <p class="hd-small">{promo_small()}</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" id="homes">
+  <div class="wrap">
+    <p class="label" data-reveal>Available now</p>
+    <h2 data-reveal class="i1">Sign for one <em>this month.</em></h2>
+    <div data-reveal>{unit_filters(ALL_UNITS, 'deal-units')}{units_table(ALL_UNITS, group='deal-units', note=False)}</div>
+  </div>
+</section>
+{cs_rows}
+{cta_block(title="Ask about the *deal*.")}"""
+    return page(url="/deals/", title="Holiday Deals: $500 Off + a $100 Visa Gift Card | Evolution24 Properties",
+                desc=fit(f"{PROMO['headline']} and {PROMO['plus']} on new leases signed by {deal_day(PROMO_UNTIL)} at every Evolution24 apartment building in Rochester, Syracuse, Manlius and Geneva, NY."),
+                body=body, crumbs=trail)
 
 # ---------------------------------------------------------------- unit photos
 LINE = re.compile(r"^(\d+)([A-Z]+)$")
@@ -1054,7 +1165,7 @@ def lightbox(label="Photos"):
 </div>"""
 
 
-def units_table(rows, show_prop=True, group="units", contact="/contact-us/"):
+def units_table(rows, show_prop=True, group="units", contact="/contact-us/", note=True):
     trs = []
     sets = []
     for p, u in rows:
@@ -1075,7 +1186,7 @@ def units_table(rows, show_prop=True, group="units", contact="/contact-us/"):
   <td class="u-act"><a class="btn" href="{apply_url(p, u)}" data-apply data-property="{p['slug']}" data-unit="{esc(u['unit'])}" aria-label="Apply for unit {esc(u['unit'])} at {esc(p['name'])}">Apply {icon('arrow')}</a></td>
 </tr>""")
     head_prop = "<th>Property</th>" if show_prop else ""
-    return f"""{deal_note()}<table class="units" data-filter-items="{group}">
+    return f"""{deal_note() if note else ""}<table class="units" data-filter-items="{group}">
 <caption>Availability and rents as listed on {fmt_date(UNITS_AS_OF)}. Our leasing team confirms the current rent and move-in date.</caption>
 <thead><tr>{head_prop}<th>Unit</th><th>Type</th><th>Size</th><th>Rent</th><th><span class="sr-only">Apply</span></th></tr></thead>
 <tbody>{''.join(trs)}</tbody></table>
@@ -2236,6 +2347,7 @@ def llms():
              f"- Email: {', '.join(EMAILS)}",
              f"- Instagram: {INSTAGRAM_URL}",
              f"- Facebook: {FACEBOOK_URL}",
+             *([f"- Holiday deals, through {deal_day(PROMO_UNTIL)}, {PROMO_UNTIL.year}: {PROMO['terms']} Details: {SITE}/deals/"] if PROMO_ON else []),
              f"- Residents pay rent and request maintenance at {PORTAL}",
              f"- Pets: up to two per apartment; ${PET_DEPOSIT} non-refundable deposit and ${PET_FEE} a month per pet.",
              "- Rent is paid by check, money order or online. Cash is not accepted.", "",
@@ -2351,7 +2463,9 @@ def vercel_json():
         headers.append({"source": private, "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"},
                                                          {"key": "Referrer-Policy", "value": "no-referrer"}]})
     # The enquiry waits on Google, the email provider and Rent Manager; a report reads a month of numbers.
-    functions = {"api/inquiry.js": {"maxDuration": 30}, "api/reports.js": {"maxDuration": 30}, "api/stats.js": {"maxDuration": 20}}
+    # A promotion batch reads Rent Manager, then sends fifty emails in one request.
+    functions = {"api/inquiry.js": {"maxDuration": 30}, "api/reports.js": {"maxDuration": 30}, "api/stats.js": {"maxDuration": 20},
+                 "api/campaign.js": {"maxDuration": 60}}
     # A shared report and an unsubscribe link are pages, served by functions.
     rewrites = [{"source": "/r/:token/", "destination": "/api/r/?token=:token"},
                 {"source": "/unsubscribe/:token/", "destination": "/api/unsubscribe/?token=:token"}]
@@ -2430,6 +2544,7 @@ def main():
     write("commercial/index.html", commercial())
     write("contact-us/index.html", contact())
     write("privacy/index.html", privacy())
+    write("deals/index.html", deals_page())
     write("404.html", not_found())
     write("property-detail/index.html", legacy_stub("pid"))
     write("unit-detail/index.html", legacy_stub("uid"))
@@ -2444,6 +2559,8 @@ def main():
     for p in PROPS:
         urls.append((prop_url(p), [(src(p["slug"], ph, ph["widths"][-1]), ph["alt"]) for ph in gallery_photos(p["slug"])]))
     urls += [("/about-us/", []), ("/faqs/", []), ("/contact-us/", []), ("/careers/", []), ("/commercial/", [(src(c["photos"], ph, ph["widths"][-1]), ph["alt"]) for c in COMMERCIAL for ph in PHOTOS[c["photos"]]]), ("/privacy/", [])]
+    if PROMO_ON:
+        urls.append(("/deals/", []))
     write("sitemap.xml", sitemap(urls))
     # The old /property-detail/ and /unit-detail/ URLs stay crawlable: search engines must see
     # their redirects to move the old rankings onto the new pages.

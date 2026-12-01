@@ -348,6 +348,20 @@ a { color: inherit; }
    and a table column either truncates that or forces a horizontal scroll on the
    phone a leasing agent actually reads this on. */
 .panel--leads { grid-column: 1 / -1; }
+/* The holiday email: who it reaches, the test, then the send. */
+.panel--promo { grid-column: 1 / -1; box-shadow: inset 3px 0 0 var(--accent); }
+.promo-counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; margin: .9rem 0; }
+.promo-counts div { padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.promo-counts dt { font-size: .72rem; color: var(--ink-3); }
+.promo-counts dd { margin: .15rem 0 0; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+.promo-counts .is-go { border-color: var(--accent); }
+.promo-counts .is-go dd { color: var(--accent); }
+.promo-step { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.promo-step h3 { margin: 0 0 .35rem; font-size: .95rem; }
+.promo-step .ghost { margin-top: .5rem; }
+#promo-confirm { font: inherit; font-size: .9rem; color: var(--ink); padding: .4rem .6rem; min-height: 36px; width: 12rem; max-width: 100%;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+#promo-confirm:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .seg--sm button { font-size: .78rem; padding: .28rem .65rem; min-height: 30px; }
 
 .lead-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }

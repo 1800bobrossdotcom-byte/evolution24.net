@@ -165,4 +165,4 @@ async function confirmAndRecord(env, row, origin, opts) {
   return result;
 }
 
-module.exports = { greetName, confirmationEmail, sendConfirmation, confirmAndRecord };
+module.exports = { greetName, confirmationEmail, sendConfirmation, confirmAndRecord, prefsFor };

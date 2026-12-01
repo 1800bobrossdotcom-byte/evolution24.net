@@ -126,7 +126,7 @@ async function toSheet(lead, env = process.env) {
 
 /* ---- Email ------------------------------------------------------------------ */
 /** One email through Resend. {ok, id} or {ok:false, error}, in Resend's words. */
-async function sendEmail(env, { to, subject, html, text, reply }) {
+async function sendEmail(env, { to, subject, html, text, reply, headers }) {
   if (!env.RESEND_API_KEY) return { ok: false, error: 'RESEND_API_KEY is not set on this deployment.' };
   try {
     const res = await fetch(env.RESEND_API_URL || 'https://api.resend.com/emails', {
@@ -134,7 +134,7 @@ async function sendEmail(env, { to, subject, html, text, reply }) {
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: String(env.LEAD_FROM || '').trim() || 'Evolution24 Properties <onboarding@resend.dev>',
-        to, subject, html, ...(text ? { text } : {}), ...(reply ? { reply_to: reply } : {}),
+        to, subject, html, ...(text ? { text } : {}), ...(reply ? { reply_to: reply } : {}), ...(headers ? { headers } : {}),
       }),
       signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
     });

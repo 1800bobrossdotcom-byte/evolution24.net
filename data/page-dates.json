@@ -16,11 +16,11 @@
   "date": "2026-12-01"
  },
  "/apartments/rochester-ny/": {
-  "hash": "dab8ffda82f0af28",
+  "hash": "8207397ed0232c7b",
   "date": "2026-12-01"
  },
  "/apartments/rochester-ny/furnished/": {
-  "hash": "2b881c7e7a542d8e",
+  "hash": "b14d3098f8a15b4f",
   "date": "2026-12-01"
  },
  "/apartments/rochester-ny/lofts/": {
@@ -32,7 +32,7 @@
   "date": "2026-12-01"
  },
  "/apartments/rochester-ny/pet-friendly/": {
-  "hash": "89595e245369ddbd",
+  "hash": "3770de95d1d4cf18",
   "date": "2026-12-01"
  },
  "/apartments/rochester-ny/studios/": {
@@ -40,7 +40,7 @@
   "date": "2026-12-01"
  },
  "/apartments/rochester-ny/two-bedroom/": {
-  "hash": "9d1a6391736fab47",
+  "hash": "377c8644d223f3ef",
   "date": "2026-12-01"
  },
  "/apartments/syracuse-ny/": {
@@ -59,6 +59,10 @@
   "hash": "9af31af7dfd41517",
   "date": "2026-11-20"
  },
+ "/deals/": {
+  "hash": "47e26eed77808932",
+  "date": "2026-12-01"
+ },
  "/faqs/": {
   "hash": "489115069b2513f8",
   "date": "2026-10-29"
@@ -76,7 +80,7 @@
   "date": "2026-12-01"
  },
  "/properties/145-south-fitzhugh-street/": {
-  "hash": "eb02167e4f2bf532",
+  "hash": "2ee87d4ff6d55927",
   "date": "2026-12-01"
  },
  "/properties/181-st-paul-street/": {
@@ -88,7 +92,7 @@
   "date": "2026-12-01"
  },
  "/properties/301-central-avenue/": {
-  "hash": "f1c46b2b16394837",
+  "hash": "7ee873da9536b306",
   "date": "2026-12-01"
  },
  "/properties/31-genesee-street/": {

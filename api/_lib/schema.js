@@ -171,6 +171,20 @@ module.exports = [
    )`,
   'CREATE INDEX IF NOT EXISTS idx_held_ts ON held(ts DESC)',
 
-  ...['events', 'login_attempts', 'inquiries', 'inquiry_attempts', 'collect_attempts', 'insights', 'reports', 'email_prefs', 'emails', 'lead_sync', 'held']
+  /* One promotional email to one address (api/_lib/campaign.js). The row is claimed before the
+     email goes, so two presses of Send can never mail anyone twice. status: sending | sent |
+     failed; a failed one may be tried again, a "sending" one (a send that never reported back)
+     is not, in case it went. The test sends are campaign "<name>:test". */
+  `CREATE TABLE IF NOT EXISTS campaign_sends (
+     campaign  TEXT    NOT NULL,
+     email     TEXT    NOT NULL,          -- lower-cased
+     ts        BIGINT  NOT NULL,
+     status    TEXT    NOT NULL,
+     resend_id TEXT,
+     note      TEXT,
+     PRIMARY KEY (campaign, email)
+   )`,
+
+  ...['events', 'login_attempts', 'inquiries', 'inquiry_attempts', 'collect_attempts', 'insights', 'reports', 'email_prefs', 'emails', 'lead_sync', 'held', 'campaign_sends']
     .map((table) => `ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`),
 ];

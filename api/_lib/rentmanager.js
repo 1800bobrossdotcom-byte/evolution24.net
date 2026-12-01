@@ -141,4 +141,53 @@ async function prospectAndRecord(env, row) {
   return result;
 }
 
-module.exports = { rmOn, addProspect, prospectAndRecord, prospectFor };
+/* ---- Who rents from us now: every email address on a current or future tenant (and each of
+   their contacts, so roommates and guarantors too), for keeping residents off a promotion.
+   Read-only, and the addresses are only compared in memory, never stored. Throws when Rent
+   Manager cannot be read, so a caller can refuse to send rather than send to residents. */
+const RESIDENT_STATUSES = ['Current', 'Future'];
+const PAGE = 1000;
+const ADDRESS = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
+const addresses = (v) => String(v || '').toLowerCase().split(/[;,\s]+/).filter((e) => ADDRESS.test(e));
+let residentCache = { at: 0, key: '', value: null };
+
+async function residentEmails(env, { fresh = false } = {}) {
+  if (!(env.RM_USERNAME && env.RM_PASSWORD)) throw new Error('No Rent Manager login on this deployment (RM_USERNAME, RM_PASSWORD).');
+  const key = `${base(env)}|${env.RM_USERNAME}`;
+  if (!fresh && residentCache.key === key && Date.now() - residentCache.at < 10 * 60 * 1000) return residentCache.value;
+  let token = await signIn(env);
+  const get = async (path) => {
+    let r = await call(env, path, { token });
+    if (r.status === 401) { cached = { key: '', token: '' }; token = await signIn(env); r = await call(env, path, { token }); }
+    return r;
+  };
+  const emails = new Set();
+  const byStatus = {};
+  let tenants = 0;
+  let withEmail = 0;
+  for (const status of RESIDENT_STATUSES) {
+    byStatus[status] = 0;
+    for (let page = 1; page <= 50; page++) {
+      const r = await get(`/Tenants?filters=Status,eq,${status}&embeds=Contacts&pagesize=${PAGE}&pagenumber=${page}`);
+      if (r.status === 404) break;                       // Rent Manager's "nothing found"
+      if (!r.ok) {
+        const why = r.status === 403 ? 'The Rent Manager user may not read tenants.' : `Rent Manager answered ${r.status} when asked for ${status.toLowerCase()} tenants.`;
+        throw new Error(`${why}${said(env, r)}`);
+      }
+      const batch = Array.isArray(r.data) ? r.data : (r.data && Array.isArray(r.data.Items) ? r.data.Items : []);
+      for (const t of batch) {
+        tenants++;
+        byStatus[status]++;
+        const found = [t && t.Email, ...((t && t.Contacts) || []).map((c) => c && c.Email)].flatMap(addresses);
+        if (found.length) withEmail++;
+        found.forEach((e) => emails.add(e));
+      }
+      if (batch.length < PAGE) break;
+    }
+  }
+  const value = { emails, tenants, withEmail, byStatus, at: Math.floor(Date.now() / 1000) };
+  residentCache = { at: Date.now(), key, value };
+  return value;
+}
+
+module.exports = { rmOn, addProspect, prospectAndRecord, prospectFor, residentEmails };

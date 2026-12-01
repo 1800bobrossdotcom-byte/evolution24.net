@@ -135,7 +135,8 @@ function freshLeads() {
 }
 
 /* ---- The stand-in server ----------------------------------------------------------------- */
-const S = { ai: true, rm: true, sheet: true, login: 'ok', leads: freshLeads(), reports: [], requests: [], badPaths: [], sessions: true };
+const S = { ai: true, rm: true, sheet: true, login: 'ok', leads: freshLeads(), reports: [], requests: [], badPaths: [], sessions: true,
+  promo: { tested: 0, sent: 0, pending: 124 } };
 const resetState = (over = {}) => Object.assign(S, { ai: true, rm: true, sheet: true, login: 'ok', leads: freshLeads(), sessions: true, requests: [],
   reports: [{ token: 'tok_aaaaaaaaaaaaaaaaaaaa', period: 'week', from_day: '2026-10-05', to_day: '2026-10-11', partial: 0,
     label: 'Weekly · October 5–11, 2026', ts: now() - 86400 }] }, over);
@@ -235,6 +236,20 @@ async function handleApi(req, res, url) {
     const r = S.leads.find((x) => x.id === Number(body.id));
     if (r) r.ai = { summary: 'Summarised.', topics: ['other'], spam: false, reply: 'Hi' };
     return send(200, { ok: true });
+  }
+  if (route === '/api/campaign/') {
+    const P = S.promo;
+    const view = () => ({ name: 'holiday-2026', from: '2026-12-01', until: '2026-12-31', test_to: 'gianni@evolution24.net', batch: 50, email_on: true,
+      window: { open: true, why: '' }, last_test: P.tested, stats: { delivered: P.sent, opened: 0, clicked: 0 },
+      counts: { enquirers: 140, residents: 9, unsubscribed: 2, bounced: 1, ours: 3, invalid: 1, sent: P.sent, sending: 0, failed: 0, pending: P.pending },
+      rm: { tenants: 212, withEmail: 190 }, ready: Boolean(P.tested) && P.pending > 0 });
+    if (req.method === 'GET') return send(200, view());
+    if (body.action === 'test') { P.tested = now(); return send(200, { ok: true, to: 'gianni@evolution24.net', id: 're_t' }); }
+    if (body.action === 'send') {
+      if (body.expect !== P.pending) return send(200, { ok: false, changed: true, pending: P.pending, note: 'The list changed.' });
+      const n = Math.min(50, P.pending); P.pending -= n; P.sent += n;
+      return send(200, { ok: true, sent: n, pending: P.pending });
+    }
   }
   return send(404, { error: `No route ${req.method} ${route}` });
 }
@@ -491,6 +506,26 @@ const server = http.createServer((req, res) => {
     await sam.locator('button', { hasText: 'Mark handled' }).click();
     await page.waitForFunction(() => !/Sam Example/.test(document.querySelector('#leads').textContent));
     assert.deepStrictEqual(last((x) => x.method === 'POST' && x.path === '/api/inquiries/').body, { id: 5, handled: 1 });
+  });
+
+  await test('Holiday email: locked until the test, then sends only when the typed number matches, 50 at a time', async () => {
+    await page.locator('#promo-panel').waitFor();
+    await page.waitForFunction(() => /124/.test(document.querySelector('#promo-counts').textContent));
+    assert.ok(await page.isDisabled('#promo-send'), 'locked before the test');
+    assert.strictEqual(await page.textContent('#promo-send-status'), 'Send the test first.');
+    await page.click('#promo-test');
+    await page.waitForFunction(() => /Test sent to gianni@evolution24\.net/.test(document.querySelector('#promo-test-status').textContent));
+    assert.deepStrictEqual(last((x) => x.path === '/api/campaign/' && x.method === 'POST').body, { action: 'test' });
+    await page.waitForFunction(() => !document.querySelector('#promo-send').disabled);
+    assert.strictEqual(await page.textContent('#promo-send-status'), '', 'the hint goes once the test is sent');
+    await page.fill('#promo-confirm', '100');
+    await page.click('#promo-send');
+    await page.waitForFunction(() => /Type 124/.test(document.querySelector('#promo-send-status').textContent));
+    assert.ok(!S.requests.some((x) => x.path === '/api/campaign/' && x.body && x.body.action === 'send'), 'a wrong number sends nothing');
+    await page.fill('#promo-confirm', '124');
+    await page.click('#promo-send');
+    await page.waitForFunction(() => /Done: 124 sent/.test(document.querySelector('#promo-send-status').textContent));
+    assert.deepStrictEqual(S.requests.filter((x) => x.body && x.body.action === 'send').map((x) => x.body.expect), [124, 74, 24]);
   });
 
   await test('a tracking link for a building page', async () => {

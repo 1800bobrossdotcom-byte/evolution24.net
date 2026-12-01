@@ -1511,11 +1511,138 @@
     resizeTimer = setTimeout(render, 150);
   });
 
+  /* ---- The holiday email (api/campaign.js): who it reaches and why the rest are left off,
+     the test to the office, then the list, 50 at a time, each batch re-checked against Rent
+     Manager by the server. The number typed must match the number still to go. */
+  const promoPanel = $('#promo-panel');
+  const promoWarn = $('#promo-warn');
+  const promoTest = $('#promo-test');
+  const promoTestStatus = $('#promo-test-status');
+  const promoForm = $('#promo-form');
+  const promoConfirm = $('#promo-confirm');
+  const promoSend = $('#promo-send');
+  const promoSendStatus = $('#promo-send-status');
+  let promo = null;
+  let promoBusy = false;
+
+  const when = (ts) => new Date(ts * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+  function renderPromo(d) {
+    promo = d;
+    promoPanel.hidden = false;
+    $('#promo-test-to').textContent = d.test_to || '';
+    $('#promo-note').textContent = d.from && d.until ? `${d.from} to ${d.until}` : '';
+    const c = d.counts || {};
+    const s = d.stats || {};
+    const items = d.counts ? [
+      ['Still to send', c.pending, true],
+      ['Sent', c.sent],
+      ['Enquiry addresses', c.enquirers],
+      ['Residents left off', c.residents],
+      ['Unsubscribed', c.unsubscribed],
+      ['Bounced or spam', c.bounced],
+      ['Our own addresses', c.ours],
+      ['Not an address', c.invalid],
+    ] : [];
+    if (c.failed) items.splice(2, 0, ['Failed, will retry', c.failed]);
+    if (c.sending) items.splice(2, 0, ['Unconfirmed (not resent)', c.sending]);
+    if (c.sent) items.push(['Delivered', s.delivered || 0], ['Opened', s.opened || 0], ['Clicked', s.clicked || 0]);
+    $('#promo-counts').replaceChildren(...items.map(([k, v, go]) => {
+      const box = make('div', go ? 'is-go' : null);
+      box.append(make('dt', null, k), make('dd', null, String(v ?? 0)));
+      return box;
+    }));
+    const warn = [];
+    if (d.problem) warn.push(d.problem);
+    if (!d.email_on) warn.push('Email is not set up on this deployment (RESEND_API_KEY).');
+    if (d.window && !d.window.open) warn.push(d.window.why);
+    if (d.rm) warn.push(`Rent Manager: ${d.rm.tenants} current and future tenants, ${d.rm.withEmail} with an email address.`);
+    promoWarn.hidden = !warn.length;
+    promoWarn.className = d.problem || !d.email_on || (d.window && !d.window.open) ? 'warn' : 'report-status';
+    promoWarn.textContent = warn.join(' ');
+    if (!promoTestStatus.textContent && d.last_test) promoTestStatus.textContent = `Last test sent ${when(d.last_test)}.`;
+    promoSend.disabled = promoBusy || !d.ready;
+    // A hint of its own is replaced as things change; a send's own report is never written over.
+    if (!promoBusy && (!promoSendStatus.textContent || promoSendStatus.dataset.hint)) {
+      const hint = !d.counts || d.problem || d.ready ? '' : !d.last_test ? 'Send the test first.' : c.pending === 0 ? 'Everyone on the list has it.' : '';
+      promoSendStatus.textContent = hint;
+      promoSendStatus.dataset.hint = hint ? '1' : '';
+    }
+  }
+
+  async function loadPromo() {
+    try {
+      const r = await api('/api/campaign/');
+      if (!r) return;
+      if (!r.res.ok) { promoPanel.hidden = false; promoWarn.hidden = false; promoWarn.className = 'warn'; promoWarn.textContent = r.data.error || `Server returned ${r.res.status}`; return; }
+      renderPromo(r.data);
+    } catch { /* the panel waits for the next load */ }
+  }
+
+  promoTest.addEventListener('click', async () => {
+    promoTest.disabled = true;
+    promoTestStatus.className = 'report-status';
+    promoTestStatus.textContent = 'Sending the test…';
+    try {
+      const r = await api('/api/campaign/', { method: 'POST', body: { action: 'test' } });
+      if (!r) return;
+      if (r.res.ok && r.data.ok) promoTestStatus.textContent = `Test sent to ${r.data.to}. Check it on your phone and computer before sending to the list.`;
+      else { promoTestStatus.className = 'report-status warn'; promoTestStatus.textContent = `Not sent: ${r.data.note || r.data.error || r.res.status}`; }
+    } catch (err) {
+      promoTestStatus.className = 'report-status warn';
+      promoTestStatus.textContent = `Not sent: ${err.message}`;
+    } finally {
+      promoTest.disabled = false;
+      loadPromo();
+    }
+  });
+
+  promoForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!promo || !promo.counts || promoBusy) return;
+    let pending = promo.counts.pending;
+    if (Number(String(promoConfirm.value).replace(/[^\d]/g, '')) !== pending) {
+      promoSendStatus.className = 'report-status warn';
+      promoSendStatus.dataset.hint = '';
+      promoSendStatus.textContent = `Type ${pending}, the number of people it goes to, to confirm.`;
+      return;
+    }
+    promoBusy = true;
+    promoSend.disabled = true;
+    promoSendStatus.dataset.hint = '';
+    promoConfirm.value = '';
+    promoSendStatus.className = 'report-status';
+    let total = 0;
+    try {
+      while (pending > 0) {
+        promoSendStatus.textContent = `Sending… ${total} sent, ${pending} to go. Keep this page open.`;
+        const r = await api('/api/campaign/', { method: 'POST', body: { action: 'send', expect: pending } });
+        if (!r) return;
+        if (!r.res.ok || !r.data.ok) {
+          promoSendStatus.className = 'report-status warn';
+          promoSendStatus.textContent = `Stopped after ${total} sent. ${r.data.note || r.data.error || `Server returned ${r.res.status}`}`;
+          return;
+        }
+        total += r.data.sent || 0;
+        if (!r.data.sent) { promoSendStatus.textContent = `${total} sent. ${r.data.note || ''}`; return; }
+        pending = r.data.pending;
+      }
+      promoSendStatus.textContent = `Done: ${total} sent.`;
+    } catch (err) {
+      promoSendStatus.className = 'report-status warn';
+      promoSendStatus.textContent = `Stopped after ${total} sent: ${err.message}. Press Send again to carry on; nobody gets it twice.`;
+    } finally {
+      promoBusy = false;
+      loadPromo();
+    }
+  });
+
   /* The first request doubles as the session check: 401 shows the form. */
   async function start() {
     if (!(await load())) return;
     loadLeads();
     loadReports();
+    loadPromo();
   }
   start();
 })();
