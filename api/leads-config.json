@@ -185,5 +185,12 @@
  "office_phone": "585-759-7117",
  "office_address": "176 N Water Street, Rochester, NY 14604",
  "units_as_of": "2026-12-01",
- "open_units": 16
+ "open_units": 16,
+ "holiday_promo": {
+  "from": "2026-12-01",
+  "until": "2026-12-31",
+  "headline": "$500 off your first month",
+  "plus": "a $100 Visa gift card",
+  "terms": "$500 off the first month’s rent and a $100 Visa gift card on new leases signed December 1–31, 2026, at every Evolution24 building, Charlotte Square included. Ask our leasing team for details."
+ }
 }

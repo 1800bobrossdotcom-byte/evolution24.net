@@ -25,9 +25,8 @@
 const { CONFIG, esc, sendEmail, replyTo } = require('./leads.js');
 const { greetName, prefsFor } = require('./confirm.js');
 const { residentEmails } = require('./rentmanager.js');
-const DEALS = require('../../data/deals.json');
 
-const PROMO = DEALS.holiday_promo || {};
+const PROMO = CONFIG.holiday_promo || {};       // from data/deals.json, by scripts/build.py (data/ is not deployed)
 const NAME = 'holiday-2026';
 const TEST_TO = 'gianni@evolution24.net';
 const BATCH = 50;

@@ -2415,6 +2415,8 @@ def leads_config():
         "office_address": f"{OFFICE['street']}, {OFFICE['city']}, {OFFICE['region']} {OFFICE['zip']}",
         "units_as_of": UNITS_AS_OF,
         "open_units": len(ALL_UNITS),
+        # The promotion email (api/_lib/campaign.js) reads its offer here: data/ is not deployed.
+        "holiday_promo": {k: PROMO[k] for k in ("from", "until", "headline", "plus", "terms") if k in PROMO},
     }, indent=1, ensure_ascii=False) + "\n"
 
 
