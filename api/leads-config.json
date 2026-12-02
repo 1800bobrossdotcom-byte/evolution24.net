@@ -88,6 +88,10 @@
    "region": "rochester",
    "pid": 11,
    "units": {
+    "170": {
+     "label": "Unit 4C · 1 bed · $1,450/mo",
+     "bedrooms": "1"
+    },
     "167": {
      "label": "Unit 3E · 1 bed · $1,525/mo",
      "bedrooms": "1"
@@ -185,7 +189,7 @@
  "office_phone": "585-759-7117",
  "office_address": "176 N Water Street, Rochester, NY 14604",
  "units_as_of": "2026-12-02",
- "open_units": 16,
+ "open_units": 17,
  "holiday_promo": {
   "from": "2026-12-01",
   "until": "2026-12-31",
