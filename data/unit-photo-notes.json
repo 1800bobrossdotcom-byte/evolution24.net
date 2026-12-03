@@ -16,7 +16,11 @@
   "Water Street/405RV": "01 Kitchen and living room.jpg",
   "Water Street/205RV": "01 Kitchen and living room.jpg",
   "Water Street/203RV": "01 Kitchen.jpg",
-  "4C": "IMG_20261202_102211_012.jpg"
+  "4C": "IMG_20261202_102211_012.jpg",
+  "301 Central Avenue/4": "01 Kitchen and living room.jpg",
+  "301 Central Avenue/6": "01 Living room.jpg",
+  "301 Central Avenue/11": "01 Kitchen and living area.jpg",
+  "301 Central Avenue/5": "01 Living room.jpg"
  },
  "3D/": {
   "skip": true,
@@ -432,5 +436,71 @@
  },
  "4C/IMG_20261202_102202_972.jpg": {
   "alt": "Walk-in closet, unit 4C at 181 St. Paul"
+ },
+ "301 Central Avenue/4/01 Kitchen and living room.jpg": {
+  "alt": "Kitchen with stainless appliances, open to the living room, unit 4, 301 Central Avenue"
+ },
+ "301 Central Avenue/4/02 Living room.jpg": {
+  "alt": "Living room with a futon and TV, and the laundry closet beyond, unit 4, 301 Central Avenue"
+ },
+ "301 Central Avenue/4/03 Laundry.jpg": {
+  "alt": "Laundry closet with a washer-dryer, beside the living room, unit 4, 301 Central Avenue"
+ },
+ "301 Central Avenue/4/04 Bedroom.jpg": {
+  "alt": "Bedroom with painted brick and a tall window, unit 4, 301 Central Avenue"
+ },
+ "301 Central Avenue/4/05 Second bedroom.jpg": {
+  "alt": "Second bedroom, set up as an office, with painted brick, unit 4, 301 Central Avenue"
+ },
+ "301 Central Avenue/4/06 Bathroom.jpg": {
+  "alt": "Bathroom with painted brick and a wood-plank ceiling, unit 4, 301 Central Avenue"
+ },
+ "301 Central Avenue/6/01 Living room.jpg": {
+  "alt": "Living room with a sofa, wall TV and a dining table, unit 6, 301 Central Avenue"
+ },
+ "301 Central Avenue/6/02 Kitchen.jpg": {
+  "alt": "Kitchen with stainless appliances and a white counter, unit 6, 301 Central Avenue"
+ },
+ "301 Central Avenue/6/03 Living room toward the kitchen.jpg": {
+  "alt": "Living room, with the kitchen and a bedroom beyond, unit 6, 301 Central Avenue"
+ },
+ "301 Central Avenue/6/04 Bedroom.jpg": {
+  "alt": "Bedroom with a bay of three windows, unit 6, 301 Central Avenue"
+ },
+ "301 Central Avenue/6/05 Second bedroom.jpg": {
+  "alt": "Second bedroom with an exposed brick wall, unit 6, 301 Central Avenue"
+ },
+ "301 Central Avenue/6/06 Bathroom.jpg": {
+  "alt": "Bathroom with a vanity and towel shelves, unit 6, 301 Central Avenue"
+ },
+ "301 Central Avenue/11/01 Kitchen and living area.jpg": {
+  "alt": "Kitchen and living area, with both bedrooms off it, unit 11, 301 Central Avenue"
+ },
+ "301 Central Avenue/11/02 Bedroom.jpg": {
+  "alt": "Bedroom with exposed brick and two windows, unit 11, 301 Central Avenue"
+ },
+ "301 Central Avenue/11/03 Bedroom from the door.jpg": {
+  "alt": "Bedroom with exposed brick, from the door, unit 11, 301 Central Avenue"
+ },
+ "301 Central Avenue/11/04 Second bedroom.jpg": {
+  "alt": "Second bedroom with exposed brick, unit 11, 301 Central Avenue"
+ },
+ "301 Central Avenue/5/01 Living room.jpg": {
+  "alt": "Living room with a bay of windows, open to the kitchen, unit 5, 301 Central Avenue"
+ },
+ "301 Central Avenue/5/02 Kitchen.jpg": {
+  "alt": "Kitchen with stainless appliances and subway tile, unit 5, 301 Central Avenue"
+ },
+ "301 Central Avenue/5/03 Living room toward the bedrooms.jpg": {
+  "alt": "Living room, toward the kitchen and bedrooms, unit 5, 301 Central Avenue"
+ },
+ "301 Central Avenue/5/04 Bedroom.jpg": {
+  "alt": "Bedroom with a closet, unit 5, 301 Central Avenue"
+ },
+ "301 Central Avenue/5/05 Second bedroom.jpg": {
+  "alt": "Second bedroom with a tall window, unit 5, 301 Central Avenue"
+ },
+ "301 Central Avenue/5/06 Bathroom.jpg": {
+  "alt": "Bathroom with a tiled walk-in shower, unit 5, 301 Central Avenue"
  }
 }
