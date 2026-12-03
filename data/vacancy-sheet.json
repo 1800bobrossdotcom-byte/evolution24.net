@@ -85,15 +85,6 @@
     "sqft": null,
     "furnished": false,
     "commercial": false
-   },
-   {
-    "unit": "208IL",
-    "rent": 1850,
-    "beds": 2,
-    "baths": 1.0,
-    "sqft": 905,
-    "furnished": false,
-    "commercial": false
    }
   ],
   "145-south-fitzhugh-street": [
