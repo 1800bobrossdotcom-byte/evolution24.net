@@ -309,18 +309,6 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "111"
-    }
-   ],
-   "destination": "/properties/water-street/#units",
-   "permanent": true
-  },
-  {
-   "source": "/unit-detail/",
-   "has": [
-    {
-     "type": "query",
-     "key": "uid",
      "value": "80"
     }
    ],
