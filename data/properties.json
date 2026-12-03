@@ -208,7 +208,7 @@
      "beds": 0,
      "baths": 1,
      "sqft": 365,
-     "rent": 1250
+     "rent": 1270
     },
     {
      "uid": 132,
@@ -216,7 +216,7 @@
      "beds": 1,
      "baths": 1,
      "sqft": 470,
-     "rent": 1495
+     "rent": 1515
     }
    ],
    "geo": [
@@ -304,10 +304,10 @@
    ],
    "external": "https://www.charlottesquareroc.com/",
    "rent_range": [
-    2195,
+    1990,
     3695
    ],
-   "rent_as_of": "2026-12-02",
+   "rent_as_of": "2026-12-03",
    "leasing": {
     "name": "Tatum Hartmann",
     "phone": "(585) 748-5588",
