@@ -20,7 +20,8 @@
   "301 Central Avenue/4": "01 Kitchen and living room.jpg",
   "301 Central Avenue/6": "01 Living room.jpg",
   "301 Central Avenue/11": "01 Kitchen and living area.jpg",
-  "301 Central Avenue/5": "01 Living room.jpg"
+  "301 Central Avenue/5": "01 Living room.jpg",
+  "Water Street/403RV": "01 Living room and kitchen.jpg"
  },
  "3D/": {
   "skip": true,
@@ -502,5 +503,17 @@
  },
  "301 Central Avenue/5/06 Bathroom.jpg": {
   "alt": "Bathroom with a tiled walk-in shower, unit 5, 301 Central Avenue"
+ },
+ "Water Street/403RV/01 Living room and kitchen.jpg": {
+  "alt": "Living room with tall windows and an open ceiling, the kitchen along one wall, unit 403RV, Water Street"
+ },
+ "Water Street/403RV/02 Entry.jpg": {
+  "alt": "Entry, looking in past the loft stairs to the living room and kitchen, unit 403RV, Water Street"
+ },
+ "Water Street/403RV/03 Stairs to the loft.jpg": {
+  "alt": "Wood staircase with white spindles, up to the loft, unit 403RV, Water Street"
+ },
+ "Water Street/403RV/04 Loft bedroom.jpg": {
+  "alt": "Loft bedroom overlooking the living room, with wood-look floors, unit 403RV, Water Street"
  }
 }
