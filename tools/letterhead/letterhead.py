@@ -238,11 +238,12 @@ def letterhead(person, pics, dest, letter=None):
                 spacing(p, 0, 4)
             else:
                 font(p.add_run(text), 10.5)
-                spacing(p, 6 if prev_bullet else 0, 10)
+                spacing(p, 6 if prev_bullet else 0, 7)
             prev_bullet = text.startswith("• ")
         p = doc.add_paragraph()
         font(p.add_run("Thank you,"), 10.5)
-        spacing(p, 6, 26)
+        spacing(p, 4, 12)
+        p.paragraph_format.keep_with_next = True  # the sign-off and signature stay together
         p = doc.add_paragraph()
         font(p.add_run(person["name"]), 17, SERIF, bold=True)
         for line in person["lines"]:
