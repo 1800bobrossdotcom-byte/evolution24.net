@@ -330,7 +330,7 @@ const { toPostgres, forget, options } = require(path.join(API, '_lib', 'db.js'))
     await forget();
     const r = await call('/api/collect/', { method: 'POST', body: { kind: 'pageview', path: '/faqs/' } });
     assert.ok(r.status < 300, `collect answered ${r.status}`);
-    assert.strictEqual((await q("SELECT COUNT(*) AS n FROM pg_tables WHERE schemaname = 'public' AND rowsecurity")).at(0).n, 11);
+    assert.strictEqual((await q("SELECT COUNT(*) AS n FROM pg_tables WHERE schemaname = 'public' AND rowsecurity")).at(0).n, 12);
   });
 
   await test('spam is held: the sender hears it went, nothing is sent, the dashboard lists it', async () => {
