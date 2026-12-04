@@ -157,7 +157,8 @@
   "apply": "Applying",
   "waitlist": "Joining the waitlist",
   "question": "A question",
-  "commercial": "Commercial space"
+  "commercial": "Commercial space",
+  "employer": "Employee housing partnership"
  },
  "bedrooms": {
   "studio": "Studio",

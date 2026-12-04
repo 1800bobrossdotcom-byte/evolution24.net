@@ -64,6 +64,7 @@ CHARLOTTE = dict(
 PEOPLE = [
     dict(file="Evolution24 Letterhead - Vicki", name="Vicki", lines=["vicki@evolution24.net", f"Office {build.PHONE}"], **EVO),
     dict(file="Evolution24 Letterhead - Tesa", name="Tesa", lines=["tesa@evolution24.net", f"Office {build.PHONE}"], **EVO),
+    dict(file="Evolution24 Letterhead - Tatum", name="Tatum Hartmann", lines=["tatum@evolution24.net", "585-748-5588"], **EVO),
     dict(file="Charlotte Square Letterhead - Tatum", name="Tatum Hartmann",
          lines=["tatum@evolution24.net", "585-748-5588"], **CHARLOTTE),
 ]
@@ -154,7 +155,8 @@ def no_borders(table):
     pr.append(b)
 
 
-def letterhead(person, pics, dest):
+def letterhead(person, pics, dest, letter=None):
+    """letter: the paragraphs of a finished letter (a line starting \"• \" is a bullet), in place of the template's."""
     doc = Document()
     st = doc.styles["Normal"]
     st.font.name = SANS
@@ -215,6 +217,31 @@ def letterhead(person, pics, dest):
     ep.add_run().add_picture(str(pics["eho"]), height=Pt(9))
     font(ep.add_run("  Equal Housing Opportunity"), 7.5, color=MUTED)
 
+    if letter:
+        prev_bullet = False
+        for text in letter:
+            p = doc.add_paragraph()
+            if text.startswith("• "):
+                font(p.add_run("•\t" + text[2:]), 10.5)
+                p.paragraph_format.left_indent = Inches(0.3)
+                p.paragraph_format.first_line_indent = Inches(-0.18)
+                spacing(p, 0, 4)
+            else:
+                font(p.add_run(text), 10.5)
+                spacing(p, 6 if prev_bullet else 0, 10)
+            prev_bullet = text.startswith("• ")
+        p = doc.add_paragraph()
+        font(p.add_run("Thank you,"), 10.5)
+        spacing(p, 6, 26)
+        p = doc.add_paragraph()
+        font(p.add_run(person["name"]), 17, SERIF, bold=True)
+        for line in person["lines"]:
+            p = doc.add_paragraph()
+            font(p.add_run(line), 9, color=MUTED)
+        doc.core_properties.title = person["file"]
+        doc.core_properties.author = build.NAME
+        doc.save(dest)
+        return
     # the letter to fill in
     body = doc.add_paragraph()
     font(body.add_run("[Date]"), 10.5)
