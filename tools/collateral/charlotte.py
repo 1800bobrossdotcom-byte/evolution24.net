@@ -179,7 +179,7 @@ def door_hanger(b):
     back = f"""{hole}
 <div style="position:absolute;left:.32in;right:.32in;top:2.15in;text-align:center">
   <div class="eb c">Scan to see the homes</div>
-  <div style="margin:10pt auto 0;width:2.1in">{qr_block(col.qr(b, 'door-hanger'), b['url_text'].replace('evolution24.net/', 'evolution24.net/<br>'), '2.1in')}</div></div>
+  <div style="margin:10pt auto 0;width:2.1in">{qr_block(col.qr(b, 'door-hanger'), b['url_text'], '2.1in')}</div></div>
 <div style="position:absolute;left:.32in;right:.32in;top:5.55in">
   <div class="h" style="font-size:19pt">{'Holiday pricing, <em>from ' + low() + '</em>' if low() else 'Open now'}</div>
   <div style="margin-top:4pt">{price_rows(7.6, 5)}</div>
@@ -346,7 +346,7 @@ def one_pager(b):
   </div>
   <div class="band dark" style="position:absolute;left:.6in;right:.6in;bottom:.45in;padding:.26in .3in;display:grid;grid-template-columns:1fr 1in;gap:.3in;align-items:center">
     <div><div class="h" style="font-size:24pt">Start a <em>partnership.</em></div><div style="margin-top:10pt">{tatum(.85, dark=True)}</div></div>
-    <div class="qr" style="background:#fff;padding:4pt;border-radius:var(--r)">{pp.qr(b, 'one-pager-back')}</div></div>
+    <div class="qr" style="background:#fff;padding:9pt;border-radius:var(--r)">{pp.qr(b, 'one-pager-back')}</div></div>
 </div>"""
     return front + back
 
@@ -367,7 +367,7 @@ def employee_flyer(b):
       <p class="p" style="margin-top:6pt;font-size:9pt">She’ll share the partner incentives and help you find a home at Charlotte Square.</p>
       <div class="h" style="margin-top:10pt;font-size:20pt">{P['phone']}</div>
       <div style="font:500 8.6pt/1.4 var(--sans)">{P['email']}</div></div>
-    <div><div class="qr" style="background:#fff;padding:4pt;border-radius:var(--r)">{pp.qr(b, 'employee-flyer', employees=True)}</div>
+    <div><div class="qr" style="background:#fff;padding:9pt;border-radius:var(--r)">{pp.qr(b, 'employee-flyer', employees=True)}</div>
       <div style="margin-top:5pt;text-align:center;font:600 5.8pt/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--on-dark)">Scan to start</div></div></div>
   <div class="hair" style="position:absolute;left:.6in;right:.6in;bottom:.42in;padding-top:.12in;display:flex;justify-content:space-between;gap:.3in;align-items:center">
     <span style="font:500 8pt/1.3 var(--sans);color:var(--muted)">{pp.URL_TEXT['charlotte-square']}</span>

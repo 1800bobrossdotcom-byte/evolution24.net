@@ -20,7 +20,7 @@ part of an employee's rent or deposit. Default out-dir: tools/collateral/out. Fo
 QR codes open the brand's employer page with campaign tags (utm_source=<brand>-<piece>,
 utm_medium=qr, utm_campaign=employer-partnership), so the dashboard counts them by piece.
   Evolution24       https://evolution24.net/employers/
-  Charlotte Square  https://evolution24.net/employers/charlotte-square/
+  Charlotte Square  https://www.charlottesquareroc.com/employers/ (its own site)
 The employee flyer and stickers open the page's "For employees" part (#employees).
 """
 import importlib.util
@@ -55,8 +55,8 @@ build = col.build
 EVO, CS, BLEED, EHO = col.EVO, col.CS, col.BLEED, col.EHO
 P = build.PARTNER
 CAMPAIGN = "employer-partnership"
-URL = {"evolution24": "https://evolution24.net/employers/", "charlotte-square": "https://evolution24.net/employers/charlotte-square/"}
-URL_TEXT = {"evolution24": "evolution24.net/employers", "charlotte-square": "evolution24.net/employers/charlotte-square"}
+URL = {"evolution24": "https://evolution24.net/employers/", "charlotte-square": "https://www.charlottesquareroc.com/employers/"}
+URL_TEXT = {"evolution24": "evolution24.net/employers", "charlotte-square": "charlottesquareroc.com/employers"}
 GETS = build.PARTNER_GETS
 WHERE = {"evolution24": "Evolution24 apartments", "charlotte-square": "Charlotte Square"}
 

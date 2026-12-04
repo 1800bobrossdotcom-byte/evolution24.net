@@ -1038,7 +1038,7 @@ def deals_page():
     <h2 data-reveal class="i1">Holiday pricing, <em>and the deal.</em></h2>
     <p class="lead" data-reveal>At Charlotte Square, {cs[1]} homes are at holiday prices, from {money(cs[0])} a month, and the $500 off and the gift card come on top. Charlotte Square leases from its own office.</p>
     <ul class="hd-list" data-reveal>{items}</ul>
-    <p class="hd-note" data-reveal>Holiday prices while available, through {deal_day(HOLIDAY_UNTIL)}. Unit numbers link to Charlotte Square’s own availability page, where each one has an Apply button. <a href="/deals/charlotte-square/">More about the offer at Charlotte Square</a>.</p>
+    <p class="hd-note" data-reveal>Holiday prices while available, through {deal_day(HOLIDAY_UNTIL)}. Unit numbers link to Charlotte Square’s own availability page, where each one has an Apply button.</p>
   </div>
 </section>"""
     cs_line = f' Plus holiday pricing at Charlotte Square, from {money(cs[0])} a month.' if cs else ''
@@ -1069,97 +1069,6 @@ def deals_page():
                 desc=fit(f"{PROMO['headline']} and {PROMO['plus']} on new leases signed by {deal_day(PROMO_UNTIL)} at every Evolution24 apartment building in Rochester, Syracuse, Manlius and Geneva, NY."),
                 body=body, crumbs=trail)
 
-def charlotte_deal_page():
-    """/deals/charlotte-square/: the holiday offer at Charlotte Square, where the Charlotte Square
-    flyers, stickers and posts (tools/collateral) send people: its holiday prices, how the offer
-    works, and Tatum. After the offer it says so and points to the building."""
-    cs_p = BY_SLUG["charlotte-square"]
-    lease = cs_p["leasing"]
-    tel = "+1" + re.sub(r"\D", "", lease["phone"])[-10:]
-    url = "/deals/charlotte-square/"
-    trail = [("Home", "/"), ("Holiday deals", "/deals/"), ("Charlotte Square", url)]
-    if not PROMO_ON:
-        body = f"""{page_hero('Charlotte Square', 'The holiday offer *has ended.*', 'Charlotte Square’s homes, prices and tours are on its own site, and our page for the building has the photos.', trail)}
-<section class="section section--tight"><div class="wrap"><div class="hero-actions">
-  <a class="btn btn--solid" href="{prop_url(cs_p)}">Charlotte Square {icon('arrow')}</a>
-  <a class="btn" href="{cs_p['external']}" rel="noopener">charlottesquareroc.com {icon('ext')}</a></div></div></section>"""
-        return page(url=url, title="Charlotte Square | Evolution24 Properties", desc="Charlotte Square, 50 Charlotte Street, Rochester.",
-                    body=body, crumbs=trail)
-    cs = cs_holiday_from()
-    homes = ""
-    if cs:
-        items = "".join(
-            f'<li><a href="{CS_AVAILABILITY}" rel="noopener"><span class="hd-unit">Unit {esc(u["unit"])}</span>'
-            f'<span class="hd-kind">{u["beds"]} bed{" + den" if u.get("den") else ""} · {u["baths"]:g} bath · {u["sqft"]:,} sq ft'
-            f'{" · Income-restricted" if u.get("ami") else ""}</span><span class="hd-rent">{money(u["rent"])}<small>/mo</small></span>{icon("ext")}</a></li>'
-            for u in sorted(CS_HOLIDAY["units"], key=lambda u: u["rent"]))
-        homes = f"""<section class="section section--tight" id="homes">
-  <div class="wrap">
-    <p class="label" data-reveal>Holiday pricing · available now</p>
-    <h2 data-reveal class="i1">{cs[1]} homes, <em>from {money(cs[0])}.</em></h2>
-    <p class="lead" data-reveal>These are Charlotte Square’s holiday prices. The $500 off and the gift card come on top.</p>
-    <ul class="hd-list" data-reveal>{items}</ul>
-    <p class="hd-note" data-reveal>Holiday prices while available, through {deal_day(HOLIDAY_UNTIL)}. Each unit opens Charlotte Square’s availability page, where it has an Apply button.</p>
-  </div>
-</section>"""
-    steps = [("Pick a home", "Choose from the holiday-priced homes above, or ask Tatum what else is coming up."),
-             ("See it", f"Book a tour with Tatum, {esc(lease['hours'].replace('Monday to Friday', 'weekdays'))}, or apply online."),
-             ("Sign by " + deal_day(PROMO_UNTIL), "Sign a new lease this month: $500 comes off your first month’s rent, and you get a $100 Visa gift card.")]
-    step_html = "".join(f'<li><span class="cs-step-n">{i}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps, 1))
-    amen = "".join(f"<li>{esc(a)}</li>" for a in cs_p["amenities"])
-    body = f"""{page_hero('Charlotte Square · Holiday savings', 'Charlotte Square, *for the holidays.*', f'{esc(PROMO["headline"])} and {esc(PROMO["plus"])} on new leases signed by {deal_day(PROMO_UNTIL)}{f", on top of holiday pricing from {money(cs[0])} a month" if cs else ""}.', trail)}
-<section class="section section--tight hd-first">
-  <div class="wrap">
-    <div class="hd-offer on-ink" data-reveal>
-      <div class="hd-figs"><p class="hd-fig"><span>$500</span><small>off your first month</small></p><p class="hd-plus">+</p><p class="hd-fig"><span>$100</span><small>Visa gift card</small></p></div>
-      <div class="hd-copy">
-        <p class="label">December 1 to {deal_day(PROMO_UNTIL)}</p>
-        <p class="hd-terms">On new leases signed by {deal_day(PROMO_UNTIL)} at Charlotte Square, 50 Charlotte Street, in Rochester’s East End.</p>
-        <div class="hero-actions">{'<a class="btn btn--solid" href="#homes">See holiday pricing ' + icon('arrow') + '</a>' if cs else ''}<a class="btn" href="tel:{tel}">Call Tatum {esc(lease['phone'])}</a></div>
-        <p class="hd-small">{promo_small()}</p>
-      </div>
-    </div>
-  </div>
-</section>
-{homes}
-<section class="section section--tight" id="how">
-  <div class="wrap">
-    <p class="label" data-reveal>How it works</p>
-    <h2 data-reveal class="i1">Three steps, <em>one month.</em></h2>
-    <ol class="cs-steps" data-reveal>{step_html}</ol>
-  </div>
-</section>
-<section class="section ink"><div class="wrap split">
-  <div><p class="label" data-reveal>Every home</p><h2 data-reveal class="i1">Built in 2016, <em>LEED-designed.</em></h2>
-  <p class="lead" data-reveal>{esc(cs_p['desc'])}</p>
-  <ul class="amen" data-reveal>{amen}</ul></div>
-  <div class="split-media"><div class="frame" data-reveal="clip">{img('charlotte-square', '03-living-room', '(max-width: 860px) 100vw, 45vw')}</div>
-  <div class="frame frame--small" data-reveal="clip">{img('charlotte-square', '07-terrace', '(max-width: 860px) 46vw, 20vw', fit=480)}</div></div>
-</div></section>
-<section class="section cta ink">
-  {logo_mark()}
-  <div class="wrap cta-inner">
-    <p class="label" data-reveal>Leasing · {esc(lease['name'])}</p>
-    <h2 data-reveal class="i1">Ask Tatum about <em>the deal.</em></h2>
-    <p class="lead" data-reveal>{esc(lease['hours'])}. Charlotte Square leases from its own office at 50 Charlotte Street.</p>
-    <div class="cta-row" data-reveal>
-      <a class="big" href="tel:{tel}">{esc(lease['phone'])}</a>
-      <a class="btn btn--solid" href="{CS_AVAILABILITY}" rel="noopener">Availability and Apply {icon('ext')}</a>
-      <a class="btn" href="/deals/">Every holiday deal</a>
-    </div>
-  </div>
-</section>"""
-    return page(url=url, title="Charlotte Square Holiday Savings: $500 Off + a $100 Gift Card | Evolution24",
-                desc=fit(f"{PROMO['headline']} and {PROMO['plus']} on new leases signed by {deal_day(PROMO_UNTIL)} at Charlotte Square, Rochester’s East End"
-                         + (f", with holiday pricing from {money(cs[0])} a month." if cs else ".")),
-                body=body, crumbs=trail, og=og_for("charlotte-square", "Charlotte Square, Rochester"))
-
-
-# ---------------------------------------------------------------- employers
-# The Employee Housing Partnership: local employers partner with us, free, so their employees
-# (new hires, people relocating) get a leasing contact, help finding a home and partner
-# incentives; an employer can also sponsor part of an employee's rent or deposit. The pages are
-# where the outreach letters, one-pagers and flyers from tools/collateral/partners.py point.
 PARTNER = {"name": "Tatum Hartmann", "email": "tatum@evolution24.net", "phone": "585-748-5588", "tel": "+15857485588"}
 PARTNER_GETS = [("Exclusive incentives", "Rental incentives and move-in promotions for employees of partner companies."),
                 ("Help with the search", "Personal help finding the right apartment, and with the application and lease."),
@@ -1167,12 +1076,12 @@ PARTNER_GETS = [("Exclusive incentives", "Rental incentives and move-in promotio
                 ("Relocation support", "For people moving to the area: help finding a home before they get here.")]
 
 
-def employers_page(cs=False):
-    """/employers/ (every building) or /employers/charlotte-square/ (Charlotte Square alone)."""
-    cs_p = BY_SLUG["charlotte-square"]
-    url = "/employers/charlotte-square/" if cs else "/employers/"
-    trail = [("Home", "/"), ("Employers", "/employers/")] + ([("Charlotte Square", url)] if cs else [])
-    where = "Charlotte Square" if cs else "Evolution24 apartments"
+def employers_page():
+    """/employers/: the Employee Housing Partnership. (Charlotte Square has its own page on its own
+    site: https://www.charlottesquareroc.com/employers/.)"""
+    url = "/employers/"
+    trail = [("Home", "/"), ("Employers", url)]
+    where = "Evolution24 apartments"
     gets = "".join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in PARTNER_GETS)
     tiers = f"""<div class="tiers" data-reveal>
   <div class="tier"><p class="label">Partner · free</p><h3>Housing <em>partner.</em></h3>
@@ -1184,30 +1093,20 @@ def employers_page(cs=False):
              ("Share it with your team", "We send a one-page flyer and a link for your HR, onboarding and relocation materials."),
              ("We take it from there", "Your employees reach Tatum directly, and we help them find a home.")]
     step_html = "".join(f'<li><span class="cs-step-n">{i}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps, 1))
-    if cs:
-        place = f"""<section class="section ink"><div class="wrap split">
-  <div><p class="label" data-reveal>The building</p><h2 data-reveal class="i1">Charlotte Square, <em>East End.</em></h2>
-  <p class="lead" data-reveal>{esc(cs_p['desc'])} Minutes from downtown employers, the theater district and the hospitals.</p>
-  <ul class="amen" data-reveal>{''.join(f'<li>{esc(a)}</li>' for a in cs_p['amenities'])}</ul></div>
-  <div class="split-media"><div class="frame" data-reveal="clip">{img('charlotte-square', '03-living-room', '(max-width: 860px) 100vw, 45vw')}</div>
-  <div class="frame frame--small" data-reveal="clip">{img('charlotte-square', '01-exterior-facade', '(max-width: 860px) 46vw, 20vw', fit=480)}</div></div>
-</div></section>"""
-    else:
-        by_city = {}
-        for p in PROPS:
-            by_city.setdefault(p["city"], []).append(p)
-        link = lambda p: f'<a href="{prop_url(p)}">{esc(p["name"])}</a>'
-        cities = "".join(f'<li><h3>{esc(c)}</h3><p>{", ".join(link(p) for p in ps)}</p></li>'
-                         for c, ps in sorted(by_city.items(), key=lambda kv: -len(kv[1])))
-        n_open = len(ALL_UNITS)
-        place = f"""<section class="section ink"><div class="wrap split">
+    by_city = {}
+    for p in PROPS:
+        by_city.setdefault(p["city"], []).append(p)
+    link = lambda p: f'<a href="{prop_url(p)}">{esc(p["name"])}</a>'
+    cities = "".join(f'<li><h3>{esc(c)}</h3><p>{", ".join(link(p) for p in ps)}</p></li>'
+                     for c, ps in sorted(by_city.items(), key=lambda kv: -len(kv[1])))
+    n_open = len(ALL_UNITS)
+    place = f"""<section class="section ink"><div class="wrap split">
   <div><p class="label" data-reveal>Where</p><h2 data-reveal class="i1">{len(PROPS)} buildings, <em>{len(by_city)} cities.</em></h2>
   <p class="lead" data-reveal>Lofts downtown, historic buildings with character and Charlotte Square’s new construction in the East End: studios to three bedrooms, some furnished. {f'{n_open} homes are open today.' if n_open else ''}</p>
   <ul class="emp-cities" data-reveal>{cities}</ul></div>
   <div class="split-media"><div class="frame" data-reveal="clip">{img('561-south-main-street', '03-bedroom-tin-ceiling', '(max-width: 860px) 100vw, 45vw')}</div>
   <div class="frame frame--small" data-reveal="clip">{img('water-street', '07-lobby', '(max-width: 860px) 46vw, 20vw', fit=480)}</div></div>
 </div></section>"""
-    prop_field = '<input type="hidden" name="property" value="charlotte-square">' if cs else ""
     form = f"""<section class="section ink" id="enquire" aria-labelledby="enquire-h">
   <div class="wrap contact-grid">
     <div>
@@ -1226,7 +1125,7 @@ def employers_page(cs=False):
         <p>Please email <a href="mailto:{PARTNER['email']}">{PARTNER['email']}</a> or call <a href="tel:{PARTNER['tel']}">{PARTNER['phone']}</a>.</p>
       </div>
       <form class="form" id="employer-form" data-lead action="/api/inquiry/" method="post" data-reveal>
-        <input type="hidden" name="form" value="contact"><input type="hidden" name="page" value="{url}"><input type="hidden" name="interest" value="employer">{prop_field}
+        <input type="hidden" name="form" value="contact"><input type="hidden" name="page" value="{url}"><input type="hidden" name="interest" value="employer">
         <div class="field"><label for="e-first">First name</label><input id="e-first" name="first_name" autocomplete="given-name" maxlength="80" required></div>
         <div class="field"><label for="e-last">Last name</label><input id="e-last" name="last_name" autocomplete="family-name" maxlength="80" required></div>
         <div class="field"><label for="e-email">Work email</label><input id="e-email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
@@ -1241,21 +1140,20 @@ def employers_page(cs=False):
     </div>
   </div>
 </section>"""
-    avail = CS_AVAILABILITY if cs else "/properties/#available"
+    avail = "/properties/#available"
     employees = f"""<section class="section section--tight" id="employees">
   <div class="wrap">
     <p class="label" data-reveal>For employees</p>
     <h2 data-reveal class="i1">Does your employer <em>partner with us?</em></h2>
-    <p class="lead" data-reveal>If your company is a housing partner, or it pointed you here, tell Tatum where you work: she will let you know the partner incentives and help you find a home{' at Charlotte Square' if cs else ''}.</p>
+    <p class="lead" data-reveal>If your company is a housing partner, or it pointed you here, tell Tatum where you work: she will let you know the partner incentives and help you find a home.</p>
     <div class="hero-actions" data-reveal><a class="btn btn--solid" href="tel:{PARTNER['tel']}">Call Tatum {PARTNER['phone']}</a>
       <a class="btn" href="mailto:{PARTNER['email']}?subject=Employee%20housing%20partnership">Email {PARTNER['email']}</a>
-      <a class="btn" href="{avail}"{' rel="noopener"' if cs else ''}>See what’s available {icon('ext' if cs else 'arrow')}</a></div>
+      <a class="btn" href="{avail}">See what’s available {icon('arrow')}</a></div>
     <p class="hd-note" data-reveal>Partner incentives are for employees of partner companies, on new leases, and cannot be combined with other offers unless we say so. Equal Housing Opportunity.</p>
   </div>
 </section>"""
-    other = (f'<p class="hd-note" data-reveal>Hiring across the region? <a href="/employers/">The partnership covers every Evolution24 building</a>.</p>' if cs
-             else f'<p class="hd-note" data-reveal>Charlotte Square, our newest community, has <a href="/employers/charlotte-square/">its own partnership page</a>.</p>')
-    h1 = "Charlotte Square, *for your team.*" if cs else "Housing for|*your team.*"
+    other = f'<p class="hd-note" data-reveal>Charlotte Square, our newest community, has <a href="https://www.charlottesquareroc.com/employers/" rel="noopener">its own partnership page</a>.</p>'
+    h1 = "Housing for|*your team.*"
     lead = (f"A free employee housing partnership for Rochester employers: your new hires and relocating employees get partner incentives, "
             f"a dedicated contact and help finding a home at {where}.")
     body = f"""{page_hero('Employee Housing Partnership', h1, lead, trail)}
@@ -1263,7 +1161,7 @@ def employers_page(cs=False):
   <div class="wrap">
     <p class="label" data-reveal>What your employees get</p>
     <h2 data-reveal class="i1">One less thing <em>to figure out.</em></h2>
-    <p class="lead" data-reveal>Starting a new job is a lot. Finding a place to live shouldn’t be the hard part, especially for people moving to {'Rochester' if cs else 'the area'}.</p>
+    <p class="lead" data-reveal>Starting a new job is a lot. Finding a place to live shouldn’t be the hard part, especially for people moving to the area.</p>
     <ul class="emp-gets" data-reveal>{gets}</ul>
   </div>
 </section>
@@ -1285,12 +1183,11 @@ def employers_page(cs=False):
 {place}
 {employees}
 {form}"""
-    title = ("Employee Housing Partnership: Charlotte Square, Rochester | Evolution24" if cs
-             else "Employee Housing Partnership for Employers | Evolution24 Properties")
+    title = "Employee Housing Partnership for Employers | Evolution24 Properties"
     desc = fit(f"A free partnership for Rochester-area employers: partner incentives, a dedicated leasing contact and relocation help for your employees at {where}."
                , "Optional employer-sponsored rent or deposit contributions.")
     return page(url=url, title=title, desc=desc, body=body, crumbs=trail,
-                og=og_for("charlotte-square" if cs else "site", "Employee Housing Partnership"))
+                og=og_for("site", "Employee Housing Partnership"))
 
 
 # ---------------------------------------------------------------- unit photos
@@ -2773,9 +2670,7 @@ def main():
     write("contact-us/index.html", contact())
     write("privacy/index.html", privacy())
     write("deals/index.html", deals_page())
-    write("deals/charlotte-square/index.html", charlotte_deal_page())
     write("employers/index.html", employers_page())
-    write("employers/charlotte-square/index.html", employers_page(cs=True))
     write("404.html", not_found())
     write("property-detail/index.html", legacy_stub("pid"))
     write("unit-detail/index.html", legacy_stub("uid"))
@@ -2789,9 +2684,9 @@ def main():
             ("/properties/", [])] + [(city_url(k), []) for k in REGIONS] + [(search_url(k, s[0]), []) for k in REGIONS for s in SEARCHES.get(k, [])]
     for p in PROPS:
         urls.append((prop_url(p), [(src(p["slug"], ph, ph["widths"][-1]), ph["alt"]) for ph in gallery_photos(p["slug"])]))
-    urls += [("/about-us/", []), ("/faqs/", []), ("/contact-us/", []), ("/careers/", []), ("/employers/", []), ("/employers/charlotte-square/", []), ("/commercial/", [(src(c["photos"], ph, ph["widths"][-1]), ph["alt"]) for c in COMMERCIAL for ph in PHOTOS[c["photos"]]]), ("/privacy/", [])]
+    urls += [("/about-us/", []), ("/faqs/", []), ("/contact-us/", []), ("/careers/", []), ("/employers/", []), ("/commercial/", [(src(c["photos"], ph, ph["widths"][-1]), ph["alt"]) for c in COMMERCIAL for ph in PHOTOS[c["photos"]]]), ("/privacy/", [])]
     if PROMO_ON:
-        urls += [("/deals/", []), ("/deals/charlotte-square/", [])]
+        urls += [("/deals/", [])]
     write("sitemap.xml", sitemap(urls))
     # The old /property-detail/ and /unit-detail/ URLs stay crawlable: search engines must see
     # their redirects to move the old rankings onto the new pages.

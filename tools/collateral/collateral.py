@@ -20,7 +20,7 @@ preview of each), QR stickers, social images, and a zip of the lot:
 Every QR code opens the brand's landing page with campaign tags, so the analytics dashboard
 counts scans by piece: utm_source=<brand>-<piece>, utm_medium=qr, utm_campaign=holiday-2026.
   Evolution24       https://evolution24.net/deals/
-  Charlotte Square  https://evolution24.net/deals/charlotte-square/
+  Charlotte Square  https://www.charlottesquareroc.com/availability/ (its own site; the holiday homes and the offer)
 The offer's words come from data/deals.json (holiday_promo), Charlotte Square's holiday
 prices from data/charlotte-holiday.json, the open homes from data/properties.json, through
 scripts/build.py, so the kit says what the website says. After the offer ends the landing
@@ -99,7 +99,7 @@ EVO = dict(
 )
 CS = dict(  # its look (official logo files, the website's Gallery style) is in charlotte.py
     key="charlotte-square", name="Charlotte Square",
-    url="https://evolution24.net/deals/charlotte-square/", url_text="evolution24.net/deals/charlotte-square",
+    url="https://www.charlottesquareroc.com/availability/", url_text="charlottesquareroc.com/availability",
     phone=CS_P["leasing"]["phone"], who=f"{CS_P['leasing']['name']}, leasing", place="50 Charlotte Street · Rochester’s East End",
     where="at Charlotte Square",
     people=[dict(file="tatum", name=CS_P["leasing"]["name"], lines=["tatum@evolution24.net", CS_P["leasing"]["phone"]])],
@@ -198,7 +198,7 @@ def flyer(b):
         n, low = evo_open()
         head = f'{n} homes open now, <em>from {build.money(low)}</em>'
         more = len(offer_lines(b)) - len(rows)
-        note = (f"And {more} more building{'s' if more > 1 else ''}. " if more > 0 else "") + "Charlotte Square too: its holiday pricing is at evolution24.net/deals."
+        note = (f"And {more} more building{'s' if more > 1 else ''}. " if more > 0 else "") + "Charlotte Square too: its holiday pricing is at charlottesquareroc.com."
     return f"""<div class="sheet" style="width:8.5in;height:11in;padding:.45in;background:#fff">
   <div style="height:100%;display:grid;grid-template-rows:4.3in auto 1fr auto;background:var(--paper)">
     <div class="photo dark" style="position:relative;background-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 32%,rgba(0,0,0,.1) 45%,rgba(0,0,0,.8)),url('{b['hero']}')">
