@@ -60,7 +60,11 @@
   "date": "2026-11-20"
  },
  "/deals/": {
-  "hash": "0bf539a36d01577f",
+  "hash": "4190e75c3be34678",
+  "date": "2026-12-04"
+ },
+ "/deals/charlotte-square/": {
+  "hash": "4a100a06d0a6cb4b",
   "date": "2026-12-04"
  },
  "/faqs/": {
