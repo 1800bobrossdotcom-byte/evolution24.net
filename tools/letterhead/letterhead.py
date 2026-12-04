@@ -58,7 +58,10 @@ CS = PROPS = {p["slug"]: p for p in build.PROPS}["charlotte-square"]
 CHARLOTTE = dict(
     logo="charlotte-square",
     footer=f"Charlotte Square · {CS['street']}, {CS['city']}, NY {CS['zip']} · charlottesquareroc.com",
-    sub=f"Managed by {build.NAME} · {OFFICE['street']}, {OFFICE['city']}, NY {OFFICE['zip']}")
+    sub=f"Managed by {build.NAME} · {OFFICE['street']}, {OFFICE['city']}, NY {OFFICE['zip']}",
+    # Charlotte Square's own look (charlottesquareroc.com, brand/Charlotte-Square-Logo-Guide.pdf): the official logo
+    # file, Instrument Serif and DM Sans (both in Google Docs' font list), ink and warm gray, hairline rules
+    serif="Instrument Serif", sans="DM Sans", ink="1A1A1A", muted="4F4B47", rule="CFCBC6", name_bold=False)
 
 # Each letterhead: who signs it, and whose header. "lines" are the contact lines under the name.
 PEOPLE = [
@@ -83,11 +86,8 @@ def fonts_css():
 def pictures(work):
     """The logos and the EHO mark as PNGs at 600 dpi for their printed size, on white."""
     lockup = build.standalone_lockup(ON_LIGHT)
-    cs = (f'<div style="display:inline-block;padding:4px 6px;font-family:Lato">'
-          f'<div style="font:600 112px/1 \'Cormorant Garamond\';color:#151613;letter-spacing:.005em;white-space:nowrap">'
-          f'Charlotte <em style="color:#8a6232;font-weight:500">Square</em></div>'
-          f'<div style="margin-top:14px;font:700 18px/1 Lato;letter-spacing:.36em;text-transform:uppercase;color:#8a6232">'
-          f'Apartments · Rochester’s East End</div></div>')
+    cs_logo = (HERE.parent / "collateral/charlotte-square/logo/charlotte-square-logo-horizontal-color.svg").read_text()
+    cs = f'<div style="display:inline-block;width:1176px">{cs_logo}</div>'  # the official file, as drawn
     eho = build.EHO.replace('fill="currentColor"', 'fill="#5c5d55"').replace("<svg ", '<svg width="64" height="64" ', 1)
     pages = {
         "evolution24": f'<div style="display:inline-block;width:1116px">{lockup}</div>',
@@ -113,7 +113,14 @@ const pw = require('playwright'); const path = require('path'); const jobs = JSO
 
 
 # ---------------------------------------------------------------- the document
-def font(run, size, name=SANS, color=INK, bold=False, italic=False):
+STYLE = {}  # the letterhead being made: its fonts and colours (set by letterhead())
+
+
+def font(run, size, name=None, color=None, bold=False, italic=False):
+    name = {None: STYLE.get("sans", SANS), SERIF: STYLE.get("serif", SERIF), SANS: STYLE.get("sans", SANS)}.get(name, name)
+    color = {None: STYLE.get("ink", INK), INK: STYLE.get("ink", INK), MUTED: STYLE.get("muted", MUTED)}.get(color, color)
+    if name == STYLE.get("serif") and STYLE.get("name_bold") is False:
+        bold = False
     run.font.name = name
     run._element.rPr.rFonts.set(qn("w:eastAsia"), name)
     run.font.size = Pt(size)
@@ -157,12 +164,15 @@ def no_borders(table):
 
 def letterhead(person, pics, dest, letter=None):
     """letter: the paragraphs of a finished letter (a line starting \"• \" is a bullet), in place of the template's."""
+    STYLE.clear()
+    STYLE.update({k: person[k] for k in ("serif", "sans", "ink", "muted", "rule", "name_bold") if k in person})
+    rule_color = STYLE.get("rule", TAN)
     doc = Document()
     st = doc.styles["Normal"]
-    st.font.name = SANS
-    st.element.rPr.rFonts.set(qn("w:eastAsia"), SANS)
+    st.font.name = STYLE.get("sans", SANS)
+    st.element.rPr.rFonts.set(qn("w:eastAsia"), STYLE.get("sans", SANS))
     st.font.size = Pt(10.5)
-    st.font.color.rgb = RGBColor.from_string(INK)
+    st.font.color.rgb = RGBColor.from_string(STYLE.get("ink", INK))
     st.paragraph_format.space_after = Pt(0)
     st.paragraph_format.line_spacing = 1.25
 
@@ -197,14 +207,14 @@ def letterhead(person, pics, dest, letter=None):
     hdr._element.append(rule._p)
     spacing(rule, 4, 0, 1.0)
     font(rule.add_run(""), 2)
-    border(rule, "bottom", TAN, 6, 1)
+    border(rule, "bottom", rule_color, 6, 1)
 
     # footer: rule, address line, (managed by), EHO
     ftr = sec.footer
     ftr.is_linked_to_previous = False
     fp = ftr.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    border(fp, "top", TAN, 6, 8)
+    border(fp, "top", rule_color, 6, 8)
     font(fp.add_run(person["footer"]), 8, color=MUTED)
     if person.get("sub"):
         sp = ftr.add_paragraph()

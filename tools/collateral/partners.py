@@ -27,6 +27,7 @@ import importlib.util
 import shutil
 import subprocess
 import sys
+import types
 import zipfile
 from pathlib import Path
 
@@ -347,15 +348,22 @@ def kit(b):
                          vw=w_in * 96, vh=h_in * 96 * pages, scale=2))
 
     B2 = 2 * BLEED
-    job("employer-one-pager", "print", one_pager(b), 8.5, 11, pages=2)
-    job("employee-flyer", "print", employee_flyer(b), 8.5, 11)
-    job("postcard", "print", postcard(b), 6 + B2, 4 + B2, pages=2)
-    job("business-card-tatum", "print", card(b), 3.5 + B2, 2 + B2, pages=2)
-    rnd, sheet = stickers(b)
+    if b is CS:  # Charlotte Square's pieces: its official logo files and its website's look (charlotte.py)
+        X = col.CSX
+        X.bind(collateral=types.SimpleNamespace(**vars(col)), partners=types.SimpleNamespace(**globals()))
+        T = types.SimpleNamespace(one_pager=X.one_pager, employee_flyer=X.employee_flyer, postcard=X.postcard, card=X.card,
+                                  stickers=X.partner_stickers, social=X.partner_social)
+    else:
+        T = types.SimpleNamespace(one_pager=one_pager, employee_flyer=employee_flyer, postcard=postcard, card=card, stickers=stickers, social=social)
+    job("employer-one-pager", "print", T.one_pager(b), 8.5, 11, pages=2)
+    job("employee-flyer", "print", T.employee_flyer(b), 8.5, 11)
+    job("postcard", "print", T.postcard(b), 6 + B2, 4 + B2, pages=2)
+    job("business-card-tatum", "print", T.card(b), 3.5 + B2, 2 + B2, pages=2)
+    rnd, sheet = T.stickers(b)
     job("round-3in", "stickers", rnd, 3 + B2, 3 + B2)
     job("sheet-letter", "stickers", sheet, 8.5, 11)
-    job("linkedin", "social", social(b, 1200, 627), 0, 0, px=(1200, 627))
-    job("feed", "social", social(b, 1080, 1350), 0, 0, px=(1080, 1350))
+    job("linkedin", "social", T.social(b, 1200, 627), 0, 0, px=(1200, 627))
+    job("feed", "social", T.social(b, 1080, 1350), 0, 0, px=(1080, 1350))
     col.draw(jobs)
 
     # outreach: the letter on Tatum's letterhead, and the emails

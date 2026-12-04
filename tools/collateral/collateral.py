@@ -33,6 +33,7 @@ import json
 import shutil
 import subprocess
 import sys
+import types
 import zipfile
 from pathlib import Path
 
@@ -73,16 +74,11 @@ EVO_FONTS = f"""
 @font-face {{ font-family: 'Instrument Serif'; src: url('{FONT_DIR}/instrument-serif-italic-latin.woff2') format('woff2'); font-style: italic; font-weight: 400; }}
 @font-face {{ font-family: 'Manrope'; src: url('{FONT_DIR}/manrope-latin.woff2') format('woff2'); font-weight: 200 800; }}
 """
-CS_FONTS = "@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700;900&display=block');"
+CSX = load("charlotte", HERE / "charlotte.py")  # Charlotte Square's pieces, in its own look
 
 
 def jpg(slug, pid):
     return (ROOT / f"assets/img/{slug}/{slug}-{pid}.jpg").as_uri()
-
-
-def cs_wordmark(color, accent, size=1.0, sub=True):
-    return (f'<div class="wm" style="--s:{size}"><div class="wm-name" style="color:{color}">Charlotte <em style="color:{accent}">Square</em></div>'
-            + (f'<div class="wm-sub" style="color:{accent}">Apartments · Rochester’s East End</div>' if sub else '') + '</div>')
 
 
 # Each brand: its look, its words, and where its QR codes go.
@@ -101,15 +97,10 @@ EVO = dict(
     card_url="https://evolution24.net/", card_url_text="evolution24.net",
     address=f"{build.OFFICE['street']}, {build.OFFICE['city']}, NY {build.OFFICE['zip']}",
 )
-CS = dict(
+CS = dict(  # its look (official logo files, the website's Gallery style) is in charlotte.py
     key="charlotte-square", name="Charlotte Square",
-    fonts=CS_FONTS, serif="'Cormorant Garamond', Georgia, serif", sans="'Lato', Arial, sans-serif",
-    ink="#1c2530", paper="#f5f1e8", paper2="#ebe4d6", tan="#c9a66b", accent="#8a6a36", muted="#58606a", on_ink_muted="#aeb5bd",
-    logo_dark=None, logo_light=None,
     url="https://evolution24.net/deals/charlotte-square/", url_text="evolution24.net/deals/charlotte-square",
     phone=CS_P["leasing"]["phone"], who=f"{CS_P['leasing']['name']}, leasing", place="50 Charlotte Street · Rochester’s East End",
-    hero=jpg("charlotte-square", "01-exterior-facade"),
-    photos=[jpg("charlotte-square", "03-living-room"), jpg("charlotte-square", "04-kitchen"), jpg("charlotte-square", "07-terrace")],
     where="at Charlotte Square",
     people=[dict(file="tatum", name=CS_P["leasing"]["name"], lines=["tatum@evolution24.net", CS_P["leasing"]["phone"]])],
     card_url="https://www.charlottesquareroc.com/", card_url_text="charlottesquareroc.com",
@@ -118,10 +109,8 @@ CS = dict(
 
 
 def logo(b, dark, size=1.0):
-    """The brand's logo: Evolution24's lockup, or Charlotte Square's wordmark."""
-    if b is EVO:
-        return f'<div class="logo" style="width:calc({size} * 2.2in)">{b["logo_dark" if dark else "logo_light"]}</div>'
-    return cs_wordmark("#f5f1e8" if dark else b["ink"], b["tan"] if dark else b["accent"], size)
+    """Evolution24's lockup. (Charlotte Square's pieces use its official logo files: charlotte.py.)"""
+    return f'<div class="logo" style="width:calc({size} * 2.2in)">{b["logo_dark" if dark else "logo_light"]}</div>'
 
 
 def qr(b, piece, dark="#151613", light="#ffffff", url=None):
@@ -382,7 +371,7 @@ def social(b, kind, w, h):
 
 # ---------------------------------------------------------------- drawing
 def page_html(b, body, size_css):
-    return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css(b)}@page {{ size: {size_css}; margin: 0; }}</style></head>'
+    return (f'<!doctype html><html><head><meta charset="utf-8"><style>{CSX.css() if b is CS else css(b)}@page {{ size: {size_css}; margin: 0; }}</style></head>'
             f'<body>{body}</body></html>')
 
 
@@ -428,21 +417,25 @@ def kit(b):
                          vw=w_in * 96, vh=h_in * 96 * pages, scale=2))
 
     B2 = 2 * BLEED
-    job("flyer", "print", flyer(b), 8.5, 11)
-    job("poster", "print", poster(b), 11 + B2, 17 + B2)
-    job("door-hanger", "print", door_hanger(b), 4.25 + B2, 11 + B2, pages=2)
-    job("offer-card", "print", offer_card(b), 3.5 + B2, 2 + B2, pages=2)
+    T = types.SimpleNamespace(**globals())  # this kit's pieces: Evolution24's here, Charlotte Square's in charlotte.py
+    if b is CS:
+        CSX.bind(collateral=T)
+        T = CSX
+    job("flyer", "print", T.flyer(b), 8.5, 11)
+    job("poster", "print", T.poster(b), 11 + B2, 17 + B2)
+    job("door-hanger", "print", T.door_hanger(b), 4.25 + B2, 11 + B2, pages=2)
+    job("offer-card", "print", T.offer_card(b), 3.5 + B2, 2 + B2, pages=2)
     for person in b["people"]:
-        job(f"business-card-{person['file']}", "print", business_card(b, person), 3.5 + B2, 2 + B2, pages=2)
-    for name, body in stickers(b).items():
+        job(f"business-card-{person['file']}", "print", T.business_card(b, person), 3.5 + B2, 2 + B2, pages=2)
+    for name, body in T.stickers(b).items():
         size = {"round-3in": 3 + B2, "square-2in": 2 + B2}.get(name)
         if size:
             job(name, "stickers", body, size, size)
         else:
             job(name, "stickers", body, 8.5, 11)
     for kind in ("offer", "homes"):
-        job(f"{kind}-feed", "social", social(b, kind, 1080, 1350), 0, 0, social_px=(1080, 1350))
-        job(f"{kind}-story", "social", social(b, kind, 1080, 1920), 0, 0, social_px=(1080, 1920))
+        job(f"{kind}-feed", "social", T.social(b, kind, 1080, 1350), 0, 0, social_px=(1080, 1350))
+        job(f"{kind}-story", "social", T.social(b, kind, 1080, 1920), 0, 0, social_px=(1080, 1920))
     draw(jobs)
 
     lh = ROOT / "tools/letterhead/out"
