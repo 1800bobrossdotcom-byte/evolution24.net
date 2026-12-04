@@ -2421,7 +2421,10 @@ def search_page(key, slug, words, home, building):
 
 
 REDIRECTS = [("/home/", "/"), ("/feed/", "/"), ("/comments/feed/", "/"),
-             ("/apartments/", "/properties/"), ("/about/", "/about-us/"), ("/contact/", "/contact-us/")]
+             ("/apartments/", "/properties/"), ("/about/", "/about-us/"), ("/contact/", "/contact-us/"),
+             # Charlotte Square has its own site: its holiday homes and offer, and its employer page, live there
+             ("/deals/charlotte-square/", "https://www.charlottesquareroc.com/availability/"),
+             ("/employers/charlotte-square/", "https://www.charlottesquareroc.com/employers/")]
 
 
 def legacy_stub(kind):
@@ -2440,11 +2443,12 @@ def legacy_stub(kind):
 
 
 def redirect_stub(to):
+    full = to if to.startswith("http") else SITE + to  # a page here, or another site (Charlotte Square's)
     return f"""<!doctype html>
 <html lang="en-US"><head><meta charset="utf-8"><title>Moved | {NAME}</title>
-<meta name="robots" content="noindex, follow"><link rel="canonical" href="{SITE}{to}">
+<meta name="robots" content="noindex, follow"><link rel="canonical" href="{full}">
 <meta http-equiv="refresh" content="0; url={to}"></head>
-<body><p>This page has moved to <a href="{to}">{SITE}{to}</a>.</p></body></html>
+<body><p>This page has moved to <a href="{to}">{full}</a>.</p></body></html>
 """
 
 

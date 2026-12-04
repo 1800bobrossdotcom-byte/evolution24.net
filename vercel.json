@@ -88,6 +88,26 @@
    "permanent": true
   },
   {
+   "source": "/deals/charlotte-square",
+   "destination": "https://www.charlottesquareroc.com/availability/",
+   "permanent": true
+  },
+  {
+   "source": "/deals/charlotte-square/",
+   "destination": "https://www.charlottesquareroc.com/availability/",
+   "permanent": true
+  },
+  {
+   "source": "/employers/charlotte-square",
+   "destination": "https://www.charlottesquareroc.com/employers/",
+   "permanent": true
+  },
+  {
+   "source": "/employers/charlotte-square/",
+   "destination": "https://www.charlottesquareroc.com/employers/",
+   "permanent": true
+  },
+  {
    "source": "/property-detail/",
    "has": [
     {
