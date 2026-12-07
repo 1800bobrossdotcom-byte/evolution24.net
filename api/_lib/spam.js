@@ -73,14 +73,17 @@ const STRONG = [
   /\bforex\b/, /\bbinary options?\b/, /\bcasino\b/, /\bviagra\b/, /\bcialis\b/, /\bporn\b/, /\bescorts?\b/,
   /\b(business|personal) loans?\b/, /\bloan offer\b/, /\bfunding (offer|approval)\b/, /\boutsourc/, /\bvirtual assistants?\b/,
   /\b(app|software|mobile app) development\b/, /\bbookkeeping services\b/, /\bpress release\b/,
-  /\b(whatsapp|telegram) (me|us)\b/, /\bsocial media (management|marketing)\b/, /\bai (chat ?bot|agent|automation)s?\b/,
+  /\b(whatsapp|telegram) (me|us)\b/, /\b(catalog(ue)?|directory) (listing|registration)\b/,
+  /\b(add|list|include|feature) (you|your (business|company|property|listing))( to| in| on)? (the|our|a) [\w ]{0,30}(catalog(ue)?|directory|listings?)\b/,
+  /\bfree to (be listed|list|register)\b/, /\bget (listed|featured)\b/, /\bregistration link\b/, /\bsocial media (management|marketing)\b/, /\bai (chat ?bot|agent|automation)s?\b/,
 ];
 const SOFT = [
   /\byour (website|site|business|company|brand|online presence)\b/, /\bdear (sir|madam|owner|business owner|website owner|team)\b/,
   /\bwe('re| are) an? (team|company|agency)\b/, /\bour (agency|services|team of experts)\b/,
   /\bfree (quote|audit|consultation|trial|report)\b/, /\b(special|limited) offer\b/,
   /\bincrease (your )?(sales|revenue|traffic|bookings)\b/, /\bboost (your )?(sales|revenue|traffic|business|ranking)\b/,
-  /\breply (with )?"?yes"?\b/, /\bunsubscribe\b/, /\bopt[- ]out\b/, /\bnot spam\b/,
+  /\breply (with )?"?yes"?\b/, /\bi (wrote|reached out|emailed|contacted) (to )?you (earlier|before|previously|last week)\b/,
+  /\bjust a (quick |friendly )?(reminder|follow[- ]up)\b/, /\bunsubscribe\b/, /\bopt[- ]out\b/, /\bnot spam\b/,
 ];
 const URLS = /(?:https?:\/\/|www\.)[^\s<>"']+|\b[a-z0-9][a-z0-9-]{0,62}\.(?:com|net|org|info|biz|io|co|ru|su|cn|top|xyz|site|online|shop|store|click|link|live|pro|app|dev|me|us|uk|in|tk|ua|pl|de|br|ly|gl|gd|to)\b(?:\/[^\s]*)?/gi;
 const MARKUP = /<a\s|href\s*=|\[url|\[link/i;
@@ -97,7 +100,7 @@ const DISPOSABLE = new Set(('mailinator.com guerrillamail.com guerrillamail.info
    "details", is how the phishing enquiries work ("Could you confirm the rent? Details: <link>"). */
 const FRIENDLY_LINKS = /(^|\.)(evolution24\.net|charlottesquareroc\.com|zillow\.com|apartments\.com|trulia\.com|hotpads\.com|realtor\.com|rent\.com|zumper\.com|apartmentlist\.com|craigslist\.org|facebook\.com|fb\.com|instagram\.com|google\.com|goo\.gl\/maps|maps\.app\.goo\.gl|rentmanager\.com|rmresident\.com)$/i;
 const LURE_HOSTS = /(^|\.)(dropshare\.[a-z]+|bit\.ly|tinyurl\.com|cutt\.ly|rb\.gy|is\.gd|t\.ly|ow\.ly|s\.id|shorturl\.at|rebrand\.ly|tiny\.cc|lnkd\.in|linktr\.ee|telegra\.ph|wetransfer\.com|we\.tl|mega\.nz|mediafire\.com|dropmefiles\.com|gofile\.io|filetransfer\.io|sendspace\.com|anonfiles\.com|pastebin\.com|notion\.site|webflow\.io|weebly\.com|wixsite\.com|000webhostapp\.com|glitch\.me|netlify\.app|vercel\.app|pages\.dev|workers\.dev|firebaseapp\.com|web\.app|github\.io|ipfs\.[a-z.]+|r2\.dev|blogspot\.com|sites\.google\.com|docs\.google\.com|forms\.gle)$/i;
-const LURE_WORDS = /\b(details?|more info(rmation)?|info|see|view|here|click|check|visit|open|download|document|file|pdf|brochure|application|form)\b[\s:.,-]{0,6}(?:https?:\/\/|www\.)/i;
+const LURE_WORDS = /\b(details?|more info(rmation)?|info|see|view|here|click|check|visit|open|download|document|file|pdf|brochure|application|form|link)\b[\s:.,-]{0,6}(?:https?:\/\/|www\.|[a-z0-9-]+\.[a-z]{2,}\b)/i;
 /* Email domains: free subdomains and the cheap top-level domains throwaway senders use. */
 const ODD_EMAIL = /\.(my\.id|biz\.id|web\.id|or\.id|xyz|top|online|site|click|icu|shop|store|live|buzz|cyou|rest|fun|sbs|cfd|lol|monster|quest|bond|cam|work|surf|tk|ml|ga|cf|gq|pw|ru|su)$/i;
 
@@ -156,10 +159,15 @@ function spamCheck(row) {
   if (name.split(/\s+/).length > 5) add(3, 'name is a sentence');
 
   const domain = String(row.email || '').split('@')[1] || '';
+  const own = domain.toLowerCase().replace(/^www\./, '');
+  if (own && !/^(gmail|yahoo|outlook|hotmail|icloud|aol|live|msn|me|proton|protonmail)\./.test(own)
+      && hosts.some((h) => h === own || h.endsWith(`.${own}`))) add(2, `links to the sender's own site (${own})`);
   if (DISPOSABLE.has(domain.toLowerCase())) add(2, 'throwaway email address');
   else if (ODD_EMAIL.test(domain)) add(2, `email at an unusual domain (${domain.toLowerCase()})`);
   const digits = String(row.phone || '').replace(/\D/g, '');
   if (row.phone && (digits.length < 7 || digits.length > 15)) add(1, 'phone number is not one');
+  // 1000000000, 5555555555, 1234567890: typed to get past the form
+  else if (row.phone && (/^(\d)\1*0*$/.test(digits) || /^(\d)\1{6,}/.test(digits.slice(-10)) || /(0123456789|1234567890|9876543210)/.test(digits))) add(2, 'phone is made up');
   // A US or Canadian number: ten digits (or 1 and ten) whose area code starts 2-9. A local
   // number that starts with 0, like 0623926179, is from somewhere else.
   else if (row.phone && !/^\s*\+/.test(row.phone) && /^[01]/.test(digits.length === 11 && digits[0] === '1' ? digits.slice(1) : digits)) add(1, 'phone is not a US number');

@@ -184,6 +184,11 @@ const readJson = (req) => new Promise((resolve) => { let b = ''; req.on('data', 
       message: 'A unit in a family-run building comes with a leasing team that answers the phone directly. Could you confirm the current rent and move-in date for a two-bedroom in Rochester? Details: https://dropshare.online/en/btp/evolution24' });
     assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 0); assert.strictEqual(leads.length, 0);
   });
+  await test('a catalog listing pitch (own-site link, made-up phone) is held', async () => {
+    const r = await send({ ...good, first_name: 'Patrick', last_name: 'Doyle', email: 'patrick@touristvale.com', phone: '1000000000',
+      message: 'Hello there,\n\nI wrote to you earlier with an offer to add you to the Tourist catalog.\nJust a reminder, here is the quick registration link: touristvale.com\nIt is free to be listed in the catalog!' });
+    assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 0); assert.strictEqual(leads.length, 0);
+  });
   await test('a real enquiry with a Zillow link still goes through', async () => {
     const r = await send({ ...good, message: 'Is the 2 bed still available? Saw it on https://www.zillow.com/homedetails/123' });
     assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 1);
