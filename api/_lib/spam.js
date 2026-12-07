@@ -22,7 +22,9 @@
    The scoring is deliberately blunt and errs towards letting a message
    through: a link, a sales word ("I work in digital marketing") or "your
    website" alone never holds an enquiry; it takes two of them, or one of the
-   things people never do (link markup, a name of random letters).
+   things people never do (link markup, a name of random letters). Phishing
+   enquiries ("Could you confirm the rent? Details: <link>") add up the link,
+   where it goes, how it is offered, the email domain and the phone.
    ============================================================================= */
 
 const TOKEN_MIN_S = 3;                 // faster than this is not a person
@@ -90,6 +92,17 @@ const DISPOSABLE = new Set(('mailinator.com guerrillamail.com guerrillamail.info
   + 'mailnesia.com moakt.com tmail.ws 1secmail.com 1secmail.org 1secmail.net burnermail.io mytemp.email emailfake.com '
   + 'inboxkitten.com mail.tm tmpmail.org tmpmail.net mailpoof.com spambox.us dropmail.me').split(' '));
 
+/* Links people really send us: our own sites and the listing sites they found us on. A link
+   anywhere else counts for more, and one to a file-sharing or short-link site, or one offered as
+   "details", is how the phishing enquiries work ("Could you confirm the rent? Details: <link>"). */
+const FRIENDLY_LINKS = /(^|\.)(evolution24\.net|charlottesquareroc\.com|zillow\.com|apartments\.com|trulia\.com|hotpads\.com|realtor\.com|rent\.com|zumper\.com|apartmentlist\.com|craigslist\.org|facebook\.com|fb\.com|instagram\.com|google\.com|goo\.gl\/maps|maps\.app\.goo\.gl|rentmanager\.com|rmresident\.com)$/i;
+const LURE_HOSTS = /(^|\.)(dropshare\.[a-z]+|bit\.ly|tinyurl\.com|cutt\.ly|rb\.gy|is\.gd|t\.ly|ow\.ly|s\.id|shorturl\.at|rebrand\.ly|tiny\.cc|lnkd\.in|linktr\.ee|telegra\.ph|wetransfer\.com|we\.tl|mega\.nz|mediafire\.com|dropmefiles\.com|gofile\.io|filetransfer\.io|sendspace\.com|anonfiles\.com|pastebin\.com|notion\.site|webflow\.io|weebly\.com|wixsite\.com|000webhostapp\.com|glitch\.me|netlify\.app|vercel\.app|pages\.dev|workers\.dev|firebaseapp\.com|web\.app|github\.io|ipfs\.[a-z.]+|r2\.dev|blogspot\.com|sites\.google\.com|docs\.google\.com|forms\.gle)$/i;
+const LURE_WORDS = /\b(details?|more info(rmation)?|info|see|view|here|click|check|visit|open|download|document|file|pdf|brochure|application|form)\b[\s:.,-]{0,6}(?:https?:\/\/|www\.)/i;
+/* Email domains: free subdomains and the cheap top-level domains throwaway senders use. */
+const ODD_EMAIL = /\.(my\.id|biz\.id|web\.id|or\.id|xyz|top|online|site|click|icu|shop|store|live|buzz|cyou|rest|fun|sbs|cfd|lol|monster|quest|bond|cam|work|surf|tk|ml|ga|cf|gq|pw|ru|su)$/i;
+
+const hostOf = (u) => String(u).replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[/?#]/)[0].toLowerCase();
+
 /** A name that is random letters: "uHnrVYbPdKzc", "Kjhsdfkjh". */
 function gibberish(word) {
   const s = word.replace(/[^A-Za-z]/g, '');
@@ -117,14 +130,20 @@ function spamCheck(row) {
 
   // Links, not counting email addresses ("write to me at jo@gmail.com").
   const links = new Set((msg.replace(/\S+@\S+/g, ' ').match(URLS) || []).map((u) => u.toLowerCase()));
+  const hosts = [...links].map(hostOf);
+  const strange = hosts.filter((h) => !FRIENDLY_LINKS.test(h));
   if (links.size >= 2) add(4, `${links.size} links`);
-  else if (links.size === 1) add(2, 'a link');
+  else if (strange.length) add(3, `a link (${strange[0]})`);
+  else if (links.size === 1) add(1, 'a link');
+  if (hosts.some((h) => LURE_HOSTS.test(h))) add(3, 'link to a file-sharing or short-link site');
+  if (LURE_WORDS.test(msg)) add(2, 'a link offered as "details"');
   if (MARKUP.test(msg)) add(5, 'link markup');
 
   const strong = STRONG.filter((re) => re.test(lower)).map((re) => (lower.match(re) || [''])[0]);
   if (strong.length) add(Math.min(6, 3 * strong.length), `sales words: ${strong.slice(0, 3).join(', ')}`);
   const soft = SOFT.filter((re) => re.test(lower)).map((re) => (lower.match(re) || [''])[0]);
-  if (soft.length) add(Math.min(3, soft.length), `pitch words: ${soft.slice(0, 3).join(', ')}`);
+  // An employer on /employers/ writes about "our company" and "our team" in earnest: only the strong words count there.
+  if (soft.length && row.interest !== 'employer') add(Math.min(3, soft.length), `pitch words: ${soft.slice(0, 3).join(', ')}`);
 
   if (msg.length >= 20 && share(msg, OTHER_SCRIPTS) > 0.3) add(3, 'message not in English');
   if (/^\S{10,}$/.test(msg.trim()) && !links.size && gibberish(msg.trim())) add(3, 'message is random letters');
@@ -138,8 +157,12 @@ function spamCheck(row) {
 
   const domain = String(row.email || '').split('@')[1] || '';
   if (DISPOSABLE.has(domain.toLowerCase())) add(2, 'throwaway email address');
+  else if (ODD_EMAIL.test(domain)) add(2, `email at an unusual domain (${domain.toLowerCase()})`);
   const digits = String(row.phone || '').replace(/\D/g, '');
   if (row.phone && (digits.length < 7 || digits.length > 15)) add(1, 'phone number is not one');
+  // A US or Canadian number: ten digits (or 1 and ten) whose area code starts 2-9. A local
+  // number that starts with 0, like 0623926179, is from somewhere else.
+  else if (row.phone && !/^\s*\+/.test(row.phone) && /^[01]/.test(digits.length === 11 && digits[0] === '1' ? digits.slice(1) : digits)) add(1, 'phone is not a US number');
 
   return { score, reasons, hold: score >= HOLD_AT };
 }
