@@ -91,6 +91,15 @@
      "sqft": 650,
      "rent": 1550,
      "note": "Furnished"
+    },
+    {
+     "uid": 48,
+     "unit": "4-2",
+     "beds": 0,
+     "baths": 1,
+     "sqft": 450,
+     "rent": 1395,
+     "note": "Furnished"
     }
    ],
    "geo": [
@@ -262,7 +271,7 @@
     {
      "unit": "179",
      "sqft": 1915,
-     "rent": 3200,
+     "rent": 3022,
      "note": "Commercial space"
     }
    ]
@@ -299,7 +308,7 @@
     1990,
     3695
    ],
-   "rent_as_of": "2026-12-04",
+   "rent_as_of": "2026-12-07",
    "leasing": {
     "name": "Tatum Hartmann",
     "phone": "(585) 748-5588",
