@@ -1086,6 +1086,26 @@
         why(`Not sent. ${err.message}${hint ? ' ' + hint : ''}`);
       }));
     }
+    // One that got past the spam filter: off the lead sheet, onto the held list.
+    const spam = button('Spam');
+    spam.title = 'Not a real enquiry: take it off the lead sheet and move it to “Held as spam” (where it can be sent on again).';
+    spam.addEventListener('click', async () => {
+      const who = `${r.first_name || ''} ${r.last_name || ''}`.trim() || 'this enquiry';
+      if (!window.confirm(`Mark ${who} as spam? It comes off the lead sheet and moves to “Held as spam”.`)) return;
+      spam.disabled = true;
+      spam.textContent = 'Removing…';
+      try {
+        const out = await postLead({ id: r.id, spam: true });
+        if (out === null) return;
+        if (out.rm) window.alert(out.rm);
+        loadLeads();
+      } catch (err) {
+        spam.disabled = false;
+        spam.textContent = 'Spam';
+        why(`Not marked as spam. ${err.message}`);
+      }
+    });
+    foot.append(spam);
     card.append(foot, sendWhy);
 
     // Why there is no summary, in Claude's or the SDK's words.

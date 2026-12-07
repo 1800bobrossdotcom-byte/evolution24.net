@@ -15,8 +15,9 @@
  * tab, so the team can change them without touching this code.
  *
  * The website sends each enquiry to this script's web-app address with a
- * secret token. Nothing without the token can add a row, and the web app can
- * only add rows: it cannot read, change or delete anything.
+ * secret token. Nothing without the token can add a row. The web app adds
+ * rows, and removes one only when the dashboard's Spam button asks, by its
+ * exact enquiry number (E24-YYMMDD-XXXX): it cannot read or change anything.
  *
  * ONE-TIME SETUP (about five minutes)
  *   1. Signed in with your Evolution24 Google Workspace account, make a new
@@ -432,7 +433,8 @@ function tabName_(v) {
   return String(v == null ? '' : v).replace(/[\[\]*?:\/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
 }
 
-/** One enquiry from the website: {token, lead}. Answers {ok, tab} or {ok:false, error}. */
+/** One enquiry from the website: {token, lead}. Answers {ok, tab} or {ok:false, error}.
+ *  Or the dashboard's Spam button: {auth, remove: {id, tab}}, see removeLead_. */
 function doPost(e) {
   const answer = (obj) => ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
   let body;
@@ -442,6 +444,12 @@ function doPost(e) {
     return answer({ ok: false, error: 'Not JSON.' });
   }
   const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
+  // The token comes as "auth" here, not "token", so an older copy of this script that
+  // does not know about removing answers "Wrong token." instead of adding an empty row.
+  if (body && body.remove) {
+    if (!token || body.auth !== token) return answer({ ok: false, error: 'Wrong token.' });
+    return answer(removeLead_(body.remove));
+  }
   if (!token || !body || body.token !== token) return answer({ ok: false, error: 'Wrong token.' });
 
   const lead = body.lead || {};
@@ -520,6 +528,33 @@ function doPost(e) {
         .build());
     }
     return answer({ ok: true, tab: name });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** The dashboard's Spam button: delete the one row whose Enquiry # is exactly this
+ *  enquiry number, on its tab or, failing that, any lead tab. {ok, removed, tab}. */
+function removeLead_(what) {
+  const id = String((what && what.id) || '');
+  if (!/^E24-\d{6}-[A-Z0-9]{4}$/.test(id)) return { ok: false, error: 'Not an enquiry number.' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const first = ss.getSheetByName(tabName_(what.tab) || GENERAL);
+    const tabs = [first].concat(ss.getSheets().filter((s) => s !== first)).filter(Boolean)
+      .filter((s) => s.getName() !== OVERVIEW && s.getName() !== LISTS);
+    for (const sheet of tabs) {
+      if (sheet.getLastRow() < 2 || sheet.getRange(1, COL['Enquiry #']).getValue() !== 'Enquiry #') continue;
+      const cell = sheet.getRange(2, COL['Enquiry #'], sheet.getLastRow() - 1, 1)
+        .createTextFinder(id).matchEntireCell(true).findNext();
+      if (cell) {
+        sheet.deleteRow(cell.getRow());
+        return { ok: true, removed: true, tab: sheet.getName() };
+      }
+    }
+    return { ok: true, removed: false };
   } finally {
     lock.releaseLock();
   }

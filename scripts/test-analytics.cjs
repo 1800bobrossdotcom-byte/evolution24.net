@@ -41,10 +41,16 @@ const { toPostgres, forget, options } = require(path.join(API, '_lib', 'db.js'))
   });
   const SHEET_TOKEN = 'b'.repeat(64);
   const leads = [];
+  const removed = [];
   let pending = null;
   const sheet = await listen(async (req, res) => {
     if (req.method === 'POST') {
       const body = JSON.parse(await readBody(req));
+      if (body.remove) {   // the dashboard's Spam button
+        removed.push(body.remove);
+        pending = body.auth === SHEET_TOKEN ? { ok: true, removed: true, tab: body.remove.tab } : { ok: false, error: 'Wrong token.' };
+        res.writeHead(302, { Location: '/echo' }); res.end(); return;
+      }
       leads.push(body.lead);
       pending = body.token === SHEET_TOKEN ? { ok: true, tab: body.lead.property || 'General' } : { ok: false, error: 'Wrong token.' };
       res.writeHead(302, { Location: '/echo' }); res.end(); return;
@@ -361,6 +367,24 @@ const { toPostgres, forget, options } = require(path.join(API, '_lib', 'db.js'))
     r = await call('/api/inquiries/', { method: 'POST', cookie, body: { held: junk.id, discard: true } });
     assert.strictEqual(r.status, 200);
     assert.strictEqual((await q('SELECT COUNT(*) AS n FROM held'))[0].n, 0);
+  });
+
+  await test('Spam on one that got through: off the lead sheet, onto the held list, and back again', async () => {
+    let r = await call('/api/inquiry/', { method: 'POST', body: { ...enquiry, email: 'patrick@touristvale.example', first_name: 'Patrick', last_name: 'Doyle', message: 'Is the studio free?' } });
+    assert.strictEqual(r.status, 202);
+    const [row] = await q("SELECT id, ref, property_name FROM inquiries WHERE email = 'patrick@touristvale.example'");
+    removed.length = 0;
+    r = await call('/api/inquiries/', { method: 'POST', cookie, body: { id: row.id, spam: true } });
+    const out = await r.json();
+    assert.strictEqual(r.status, 200, JSON.stringify(out)); assert.match(out.sheet, /removed from the/);
+    assert.deepStrictEqual(removed, [{ id: row.ref, tab: row.property_name }]);
+    assert.strictEqual((await q('SELECT COUNT(*) AS n FROM inquiries WHERE id = ?', row.id))[0].n, 0);
+    const list = await (await call('/api/inquiries/', { cookie })).json();
+    const held = list.held.find((h) => h.email === 'patrick@touristvale.example');
+    assert.ok(held && /marked as spam/.test(held.reasons), JSON.stringify(list.held));
+    r = await call('/api/inquiries/', { method: 'POST', cookie, body: { held: held.id, release: true } });
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual((await q("SELECT COUNT(*) AS n FROM inquiries WHERE email = 'patrick@touristvale.example'"))[0].n, 1);
   });
 
   await test('the form token: none, forged or under three seconds old is refused; the endpoint gives one', async () => {

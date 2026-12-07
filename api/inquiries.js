@@ -12,6 +12,9 @@
    POST {held, release: true}             one held as spam was a person: make it an
                                           enquiry and send it on, as if never held
    POST {held, discard: true}             delete one held as spam now
+   POST {id, spam: true}                  one that got through was spam: take its row off
+                                          the lead sheet and move it to the held list (where
+                                          "Not spam: send it on" undoes it)
 
    Session-gated. No CSRF token: the session cookie is SameSite=Strict, so it
    never rides a request that started on another site. Everything here is the
@@ -22,7 +25,7 @@
 const { serve, json } = require('./_lib/web.js');
 const { requireSession } = require('./_lib/auth.js');
 const { aiEnabled } = require('./_lib/ai.js');
-const { CONFIG, sheetOn, leadFor, notify, logEmail, sheetAndRecord } = require('./_lib/leads.js');
+const { CONFIG, sheetOn, leadFor, notify, logEmail, sheetAndRecord, removeFromSheet } = require('./_lib/leads.js');
 const { confirmAndRecord } = require('./_lib/confirm.js');
 const { rmOn, prospectAndRecord } = require('./_lib/rentmanager.js');
 const { labels } = require('./_lib/stats.js');
@@ -141,6 +144,29 @@ async function POST({ request, env }) {
     const row = await env.DB.prepare('SELECT * FROM inquiries WHERE id = ?').bind(id).first();
     return row ? { ...row, site: new URL(request.url).host } : null;
   };
+
+  if (body.spam) {
+    let row;
+    try { row = await env.DB.prepare('SELECT * FROM inquiries WHERE id = ?').bind(id).first(); } catch { return json({ error: 'Could not read it.' }, 500); }
+    if (!row) return json({ error: 'No such enquiry.' }, 404);
+    // The sheet first: if its row cannot be removed, nothing changes here, so the button can be pressed again.
+    const sheet = await removeFromSheet(row.ref, row.property_name, env);
+    if (!sheet.ok) return json({ ok: false, id, error: sheet.note }, 502);
+    // Kept as the form would have stored it, so "Not spam: send it on" can bring it back.
+    const data = {};
+    for (const [k, v] of Object.entries(row)) if (!['id', 'notified', 'notify_err', 'handled', 'rm_ok', 'rm_id', 'rm_note', 'ai', 'ai_err'].includes(k)) data[k] = v;
+    try {
+      await env.DB.prepare('INSERT INTO held (ts, score, reasons, data) VALUES (?, ?, ?, ?)')
+        .bind(row.ts, 0, 'marked as spam in the dashboard', JSON.stringify(data)).run();
+      await env.DB.prepare('DELETE FROM lead_sync WHERE inquiry_id = ?').bind(id).run();
+      await env.DB.prepare('DELETE FROM inquiries WHERE id = ?').bind(id).run();
+    } catch (err) {
+      console.error('inquiries: spam', id, err.message);
+      return json({ error: 'Could not move it to the spam list. Try again.' }, 500);
+    }
+    return json({ ok: true, id, sheet: sheet.removed ? `removed from the ${sheet.tab} tab` : (sheet.note || 'it was not in the sheet'),
+      rm: row.rm_ok === 1 ? 'It is still in Rent Manager: remove the prospect there.' : null });
+  }
 
   if (body.notify || body.confirm || body.sheet || body.rentmanager) {
     let row;

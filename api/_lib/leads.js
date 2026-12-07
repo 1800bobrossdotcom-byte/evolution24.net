@@ -124,6 +124,32 @@ async function toSheet(lead, env = process.env) {
   }
 }
 
+/** The dashboard's Spam button: take the enquiry's row off the lead sheet, by its
+ *  enquiry number. {ok, removed, tab} or {ok:false, note}. */
+async function removeFromSheet(ref, tab, env = process.env) {
+  if (!sheetOn(env)) return { ok: true, removed: false, note: 'The lead sheet is not connected.' };
+  if (!ref) return { ok: true, removed: false, note: 'It has no enquiry number to find in the sheet.' };
+  try {
+    const res = await fetch(sheetUrl(env), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ auth: sheetToken(env), remove: { id: ref, tab: tab || CONFIG.general_tab } }),
+      redirect: 'follow',
+      signal: AbortSignal.timeout(SHEET_TIMEOUT_MS),
+    });
+    let answer = null;
+    try { answer = JSON.parse(await res.text()); } catch { /* not JSON */ }
+    if (answer && answer.ok) return { ok: true, removed: Boolean(answer.removed), tab: answer.tab || null };
+    if (answer && answer.error === 'Wrong token.') {
+      return { ok: false, note: 'The lead sheet’s script cannot remove rows yet: paste the new tools/lead-sheet/Code.gs into its Apps Script and deploy a new version (Deploy → Manage deployments → pencil → New version). Or check LEADS_SHEET_TOKEN.' };
+    }
+    if (answer && answer.error) return { ok: false, note: `The sheet said: ${String(answer.error).slice(0, 200)}` };
+    return { ok: false, note: `The sheet answered ${res.status}.` };
+  } catch (err) {
+    return { ok: false, note: err && (err.name === 'TimeoutError' || err.name === 'AbortError') ? 'The sheet took too long to answer.' : `Could not reach the sheet: ${String(err).slice(0, 150)}` };
+  }
+}
+
 /* ---- Email ------------------------------------------------------------------ */
 /** One email through Resend. {ok, id} or {ok:false, error}, in Resend's words. */
 async function sendEmail(env, { to, subject, html, text, reply, headers }) {
@@ -233,5 +259,5 @@ async function sheetAndRecord(env, row) {
 
 module.exports = {
   CONFIG, esc, leadTo, replyTo, sheetOn, emailOn, moveInValue, moveInLabel, labelOf, cameVia, leadFor,
-  toSheet, sendEmail, logEmail, notify, sheetAndRecord,
+  toSheet, removeFromSheet, sendEmail, logEmail, notify, sheetAndRecord,
 };
