@@ -2006,7 +2006,8 @@ def careers():
         graph.append({"@type": "JobPosting", "@id": f"{SITE}/careers/#{j['slug']}", "title": j["title"],
                       "description": f"<p>{j['summary']}</p><p>What you will do:</p><ul>{lis(j['do'])}</ul><p>What you bring:</p><ul>{lis(j['bring'])}</ul><p>Contact {c['name']}, {c['phone']}, {c['email']}.</p>",
                       "datePosted": j["posted"], "validThrough": j["until"] + "T23:59:59-05:00", "employmentType": j["schema_type"],
-                      "hiringOrganization": {"@id": f"{SITE}/#organization"}, "directApply": False,
+                      "hiringOrganization": {"@type": "Organization", "name": NAME, "sameAs": f"{SITE}/",
+                                             "logo": f"{SITE}/assets/img/logo-512.png"}, "directApply": False,
                       "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "streetAddress": OFFICE["street"],
                                       "addressLocality": OFFICE["city"], "addressRegion": OFFICE["region"], "postalCode": OFFICE["zip"], "addressCountry": "US"}}})
     if not posts:
