@@ -22,7 +22,8 @@
   "301 Central Avenue/11": "01 Kitchen and living area.jpg",
   "301 Central Avenue/5": "01 Living room.jpg",
   "Water Street/403RV": "01 Living room and kitchen.jpg",
-  "Biltmore/12B": "a-living-room.jpg"
+  "Biltmore/12B": "a-living-room.jpg",
+  "Biltmore/20": "a-living-room.jpg"
  },
  "3D/": {
   "skip": true,
@@ -537,5 +538,23 @@
  },
  "Biltmore/12B/g-bathroom.jpg": {
   "alt": "Bathroom with a tiled walk-in shower, unit 12B, The Biltmore"
+ },
+ "Biltmore/20/a-living-room.jpg": {
+  "alt": "Living room with hardwood floors, a brass light and a wallpapered closet door, unit 20, The Biltmore"
+ },
+ "Biltmore/20/b-living-room-2.jpg": {
+  "alt": "Living room with two windows, looking through to the bedroom, unit 20, The Biltmore"
+ },
+ "Biltmore/20/c-bedroom.jpg": {
+  "alt": "Bedroom with windows on two sides and hardwood floors, unit 20, The Biltmore"
+ },
+ "Biltmore/20/d-kitchen.jpg": {
+  "alt": "Kitchen with white shaker cabinets, subway tile, gas cooktop and stainless refrigerator, unit 20, The Biltmore"
+ },
+ "Biltmore/20/e-bathroom.jpg": {
+  "alt": "Bathroom with a subway-tiled walk-in shower and brass fixtures, unit 20, The Biltmore"
+ },
+ "Biltmore/20/f-windows.jpg": {
+  "alt": "Windows with tree-top views and brass peacock tie-backs, unit 20, The Biltmore"
  }
 }
