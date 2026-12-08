@@ -524,17 +524,11 @@
  "Biltmore/12B/b-living-room-accent-wall.jpg": {
   "alt": "Living room with a geometric accent wall in black and natural wood, unit 12B, The Biltmore"
  },
- "Biltmore/12B/c-living-room-accent-wall-2.jpg": {
-  "alt": "Living room accent wall, with the doorway through to the closet and bathroom, unit 12B, The Biltmore"
- },
  "Biltmore/12B/d-kitchen.jpg": {
   "alt": "Kitchen with a gas cooktop, white shaker cabinets and subway tile, unit 12B, The Biltmore"
  },
  "Biltmore/12B/e-kitchen-2.jpg": {
   "alt": "Kitchen with a full-size refrigerator and tiled floor, unit 12B, The Biltmore"
- },
- "Biltmore/12B/f-closet.jpg": {
-  "alt": "Walk-in closet with two hanging rails, unit 12B, The Biltmore"
  },
  "Biltmore/12B/g-bathroom.jpg": {
   "alt": "Bathroom with a tiled walk-in shower, unit 12B, The Biltmore"
@@ -568,5 +562,11 @@
    "IMG_20261202_102151_643.jpg",
    "IMG_20261202_102202_972.jpg"
   ]
+ },
+ "Biltmore/12B/c-living-room-accent-wall-front.jpg": {
+  "alt": "Living room accent wall, with the doorway through to the closet and bathroom, unit 12B, The Biltmore"
+ },
+ "Biltmore/12B/f-walk-in-closet.jpg": {
+  "alt": "Walk-in closet with two hanging rails, unit 12B, The Biltmore"
  }
 }
