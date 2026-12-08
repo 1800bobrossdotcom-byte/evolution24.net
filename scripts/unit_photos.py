@@ -3,6 +3,7 @@
 
   python3 scripts/unit_photos.py --fetch   # download the folder into source/drive/, then build
   python3 scripts/unit_photos.py           # build from what source/drive/ already has
+Photos sent directly (not in the Drive) go in source/unit-photos/, laid out the same way.
 
 The Drive folder (data/drive.json: "folder", shared as "Anyone with the link can view") is
 the source: source/drive/ mirrors it and is not kept in git. Each photo is rotated per its
@@ -40,6 +41,9 @@ except ImportError:          # HEIC photos are then skipped, and named
 
 ROOT = Path(__file__).resolve().parent.parent
 DRIVE = ROOT / "source" / "drive"
+# Photos sent to us directly rather than put in the Drive: laid out like the Drive folder
+# ("Biltmore/12B/a-living-room.jpg") and kept in git, so a fresh copy of the Drive never loses them.
+SENT = ROOT / "source" / "unit-photos"
 OUT = ROOT / "assets" / "img"
 CONFIG = json.loads((ROOT / "data" / "drive.json").read_text())
 NOTES_FILE = ROOT / "data" / "unit-photo-notes.json"
@@ -121,11 +125,12 @@ def default_alt(rel, slug, unit, label, n, total):
 
 def build():
     notes = json.loads(NOTES_FILE.read_text()) if NOTES_FILE.exists() else {}
-    files = sorted(p for p in DRIVE.rglob("*") if p.is_file() and p.name != "listing.json")
+    files = [(root, p) for root in (DRIVE, SENT) if root.exists()
+             for p in sorted(root.rglob("*")) if p.is_file() and p.name != "listing.json"]
     groups = {}
     skipped = []
-    for f in files:
-        rel = f.relative_to(DRIVE).as_posix()
+    for root, f in files:
+        rel = f.relative_to(root).as_posix()
         where = placed(rel)
         folder_off = any(k.endswith("/") and rel.startswith(k) and v.get("skip") for k, v in notes.items() if isinstance(v, dict))
         if not where or folder_off or (notes.get(rel) or {}).get("skip"):
