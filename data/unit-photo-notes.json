@@ -556,5 +556,17 @@
  },
  "Biltmore/20/f-windows.jpg": {
   "alt": "Windows with tree-top views and brass peacock tie-backs, unit 20, The Biltmore"
+ },
+ "_order": {
+  "4C": [
+   "IMG_20261202_102211_012.jpg",
+   "IMG_20261202_102230_337.jpg",
+   "IMG_20261202_102224_547.jpg",
+   "IMG_20261202_102241_232.jpg",
+   "IMG_20261202_102246_872.jpg",
+   "IMG_20261202_102136_724.jpg",
+   "IMG_20261202_102151_643.jpg",
+   "IMG_20261202_102202_972.jpg"
+  ]
  }
 }

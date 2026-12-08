@@ -20,7 +20,8 @@ the rest of its name makes a separate set for that unit; other words there are t
 own notes and are not shown. Folders in "skip" (the commercial space) are left out, and so
 are videos. data/unit-photo-notes.json can give a photo its alt text, or leave it out
 ("skip": true, with "why"), by its path in the Drive folder; a key ending in / is a whole
-folder; "_cover" names the photo each folder's set opens on.
+folder; "_cover" names the photo each folder's set opens on, and "_order" (folder: [file names])
+puts a folder's photos in a hand-picked order.
 
 Needs: pip install gdown pillow-heif (gdown for --fetch, pillow-heif for iPhone HEIC files).
 """
@@ -170,6 +171,11 @@ def build():
                             "drive": rel})
         covers = {f"{folder}/{name}" for folder, name in (notes.get("_cover") or {}).items()}
         entries.sort(key=lambda e: e["drive"] not in covers)      # the cover first, the rest as they were
+        # ..._order (folder -> file names) sets a hand-picked order; files it does not name follow
+        for folder, names in (notes.get("_order") or {}).items():
+            rank = {f"{folder}/{n}": i for i, n in enumerate(names)}
+            if any(e["drive"] in rank for e in entries):
+                entries.sort(key=lambda e: rank.get(e["drive"], len(rank)))
         b = data.setdefault(slug, {"building": [], "units": {}})
         if unit:
             b["units"].setdefault(unit, []).append({"set": label, "photos": entries})
