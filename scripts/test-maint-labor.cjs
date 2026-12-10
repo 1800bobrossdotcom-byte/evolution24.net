@@ -10,7 +10,7 @@ const assert = require('assert');
 const CODE = fs.readFileSync(path.join(__dirname, '..', 'tools', 'mgmt-fees', 'MaintLabor.gs'), 'utf8');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(CODE + '\n;this.T = { buildingOf_, tabMonth_, laborRow_, laborCol_, linkFormula_, tally_, monthsThrough_, linkMonthTabs_, BUILDINGS };', ctx);
+vm.runInContext(CODE + '\n;this.T = { buildingOf_, tabMonth_, laborRow_, laborCol_, linkFormula_, tally_, monthsThrough_, linkMonthTabs_, rowKind_, brandTint_, BUILDINGS };', ctx);
 const T = ctx.T;
 
 let n = 0;
@@ -93,12 +93,21 @@ function tab(name, offset, maint) {
   heads.forEach((h, c) => { if (c >= 1) grid[0][c - (c >= 3 ? offset : 0)].v = h; });
   grid[19][1].v = 'Current Month Expenses';
   grid[27][1].v = 'Maint Labor';
+  grid[31][1].v = 'TOTAL SEPTEMBER EXPENSES DUE: ';
+  grid[33][1].v = 'Past Expenses Due:';
   grid[41][1].v = 'Maint Labor';      // Past Expenses Due: never touched
   Object.entries(maint || {}).forEach(([c, cell]) => { grid[27][Number(c)] = cell; });
   const range = (r, c, nr, nc) => ({
     getValues: () => grid.slice(r - 1, r - 1 + nr).map((row) => row.slice(c - 1, c - 1 + nc).map((x) => x.v)),
     getFormulas: () => grid.slice(r - 1, r - 1 + nr).map((row) => row.slice(c - 1, c - 1 + nc).map((x) => x.f)),
-    setFormula: (f) => { grid[r - 1][c - 1] = { v: 0, f }; },
+    getValue: () => grid[r - 1][c - 1].v,
+    getFormula: () => grid[r - 1][c - 1].f,
+    getNumberFormat: () => '#,##0.00',
+    setValue(v) { grid[r - 1][c - 1].v = v; return this; },
+    setFormula(f) { grid[r - 1][c - 1] = { v: 0, f }; return this; },
+    setNote() { return this; },
+    setFontWeight() { return this; },
+    setNumberFormat() { return this; },
   });
   return { grid, getName: () => name, getLastRow: () => rows, getLastColumn: () => cols, getRange: range };
 }
@@ -117,7 +126,33 @@ test('linking: the right row, the right columns (also when they start early), Pa
   assert.strictEqual(nov.grid[27][3].f, '');                            // before December: untouched
   assert.strictEqual(dec.grid[41][3].f, '');
   assert.deepStrictEqual(Array.from(out.kept), ['Dec 2026 301 Central Ave']);
-  assert.strictEqual(out.cells, 10 + 11);
+  assert.strictEqual(dec.grid[32][1].v, 'Evolution24 Admin');         // the blank row under the total
+  assert.strictEqual(dec.grid[32][14].f, "='Timesheet Labor'!N5");    // after Charlotte Square: the Admin column
+  assert.strictEqual(jan.grid[32][13].f, "='Timesheet Labor'!N6");    // one column early there too
+  assert.strictEqual(dec.grid[32][13].f, '');                          // no building's cell
+  assert.strictEqual(out.cells, 10 + 11 + 2);
+  const again = T.linkMonthTabs_({ getSheets: () => [dec] });         // a second refresh: nothing to do
+  assert.strictEqual(again.cells, 0);
+  assert.strictEqual(again.noAdmin.length, 0);
+});
+
+test('brand: what kind of line each row is, and highlight colours as brand tints', () => {
+  assert.strictEqual(T.rowKind_(1, '', 'Property'), 'head');
+  assert.strictEqual(T.rowKind_(12, 'September 2026', 'Income'), 'section');
+  assert.strictEqual(T.rowKind_(20, '', 'Current Month Expenses'), 'section');
+  assert.strictEqual(T.rowKind_(34, 'Prior Months', 'Past Expenses Due:'), 'section');
+  assert.strictEqual(T.rowKind_(32, '', 'TOTAL SEPTEMBER EXPENSES DUE: '), 'total');
+  assert.strictEqual(T.rowKind_(3, 'September 2026', 'Total Management Fees Paid'), 'section');
+  assert.strictEqual(T.rowKind_(10, '', 'Total Management Fees Paid'), 'total');
+  assert.strictEqual(T.rowKind_(18, '', '   Under (Carryover)/Over'), 'total');
+  assert.strictEqual(T.rowKind_(19, '', 'YTD Total Variance through August 2026'), 'total');
+  assert.strictEqual(T.rowKind_(28, '', 'Maint Labor'), 'line');
+  assert.strictEqual(T.rowKind_(33, '', 'Evolution24 Admin'), 'admin');
+  assert.strictEqual(T.brandTint_('#00ff00'), '#E1E8D4');   // the bright green block
+  assert.strictEqual(T.brandTint_('#cccccc'), '#F4F1EA');   // the grey carry-over line
+  assert.strictEqual(T.brandTint_('#ffff00'), '#F3E3C8');
+  assert.strictEqual(T.brandTint_('#ffffff'), null);
+  assert.strictEqual(T.brandTint_('#DEBB92'), null);
 });
 
 console.log(failed ? `${failed} FAILED` : `all ${n} passed`);

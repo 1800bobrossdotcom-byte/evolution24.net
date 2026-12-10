@@ -30,7 +30,9 @@
  *                    invoice, add it to the formula: ='Timesheet Labor'!C5+457. A refresh keeps the
  *                    "+457". A cell that already holds a typed amount is left alone and listed when
  *                    the refresh ends. A new month's tab made by copying the last one is put right
- *                    at the next refresh.
+ *                    at the next refresh. Each of these tabs also gets an "Evolution24 Admin" line in the
+ *                    blank row under "TOTAL ... EXPENSES DUE", its amount (office time, billed to no
+ *                    building, so in no total) in the column after Charlotte Square.
  *
  * Evolution24 Admin: hours logged as "Evolution24 Admin" (or, on older pay logs, "Office / all
  * properties") belong to no building. They are totalled on their own, in the Evolution24 Admin
@@ -51,6 +53,7 @@ const LABOR_ROWS = 60;      // months kept on Timesheet Labor (five years)
 const ADMIN = /^(evolution\s*24 admin|e24 admin|admin|office|all properties|office\s*\/\s*all properties)$/i;
 const ADMIN_LABEL = 'Evolution24 Admin';
 const NOT_HERE = 'Not billed here';
+const ADMIN_ROW = 'Evolution24 Admin';
 
 // The buildings with a column in the month tabs, in their order, with every name they go by: the
 // pay logs' names, the month tabs' headings and the Summary tabs' shorter ones.
@@ -74,6 +77,11 @@ const CREAM = '#E5E6D3';
 const PAPER = '#F4F1EA';
 const INPUT = '#F8EEDF';
 const MUTED = '#6B6A63';
+const TAN = '#DEBB92';
+const ACCENT = '#8A6232';
+const LINE = '#D8D3C6';
+const WHITE = '#FFFFFF';
+const SANS = 'Manrope';
 const MONEY = '#,##0.00;-#,##0.00;"–"';
 const HOURS = '0.0#;-0.0#;"–"';
 
@@ -82,6 +90,7 @@ const HOURS = '0.0#;-0.0#;"–"';
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Evolution24')
     .addItem('Refresh maint labor', 'refreshMaintLabor')
+    .addItem('Brand the workbook', 'brandWorkbook')
     .addSeparator()
     .addItem('Refresh every morning', 'refreshEveryMorning')
     .addItem('Stop refreshing', 'stopRefreshing')
@@ -120,6 +129,7 @@ function refreshMaintLabor() {
     if (read.unpriced) notes.push(read.unpriced + ' h logged without a pay amount (no rate on the pay log?) count as $0.');
     linked.kept.forEach((k) => notes.push(k + ' already had an amount typed in, so it was left as it is.'));
     if (linked.missing.length) notes.push('No Maint Labor line found on: ' + linked.missing.join(', ') + '.');
+    if (linked.noAdmin.length) notes.push('No room for the Evolution24 Admin line (the row under the expenses total is in use) on: ' + linked.noAdmin.join(', ') + '.');
     const msg = 'Maint labor refreshed: ' + labor.lines.length + ' timesheet lines, '
       + linked.cells + ' Maint Labor cells linked.';
     if (notes.length && isInteractive_()) SpreadsheetApp.getUi().alert(msg + '\n\n' + notes.join('\n'));
@@ -147,7 +157,7 @@ function makeContractors_(ss) {
   sheet.getRange('A2').setValue('Add a contractor by typing their name as their pay log is named ("'
     + LOG_PREFIX + 'Name"). Paste the pay log\'s link in B if it is named differently.').setFontColor(MUTED);
   sheet.getRange(3, 1, 1, 3).setValues([['Contractor', 'Pay log (optional link)', 'Found']])
-    .setFontWeight('bold').setBackground(CREAM).setFontColor(INK);
+    .setFontWeight('bold').setBackground(INK).setFontColor(CREAM);
   sheet.getRange(PEOPLE_FIRST_ROW, 1, FIRST_CONTRACTORS.length, 1)
     .setValues(FIRST_CONTRACTORS.map((n) => [n]));
   sheet.getRange(PEOPLE_FIRST_ROW, 1, 30, 2).setBackground(INPUT);
@@ -323,7 +333,7 @@ function writeLabor_(ss, labor, months, tz) {
     + '. Pay as logged on each pay log. Evolution24 Admin is office time, billed to no building.'
     + ' Read only: Evolution24 > Refresh maint labor rewrites it.').setFontColor(MUTED);
   sheet.getRange(4, 1, 1, width).setValues([['Month'].concat(BUILDINGS.map((b) => b.label), ['Total billed', ADMIN_LABEL, NOT_HERE])])
-    .setFontWeight('bold').setBackground(CREAM).setFontColor(INK).setWrap(true);
+    .setFontWeight('bold').setBackground(INK).setFontColor(CREAM).setWrap(true);
   const rows = months.map((m) => {
     const t = labor.by[m];
     const [y, mo] = m.split('-').map(Number);
@@ -349,7 +359,7 @@ function writeLines_(ss, lines) {
   sheet.clearContents();
   const head = ['Month', 'Contractor', 'Date', 'Logged as', 'Billed to', 'Hours', 'Pay'];
   const rows = lines.map((l) => [l.month, l.person, l.day, l.property, l.to, l.hours, l.pay]);
-  sheet.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground(CREAM).setFontColor(INK);
+  sheet.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground(INK).setFontColor(CREAM);
   if (rows.length) {
     sheet.getRange(2, 1, rows.length, head.length).setValues(rows);
     sheet.getRange(2, 6, rows.length, 1).setNumberFormat(HOURS);
@@ -360,7 +370,7 @@ function writeLines_(ss, lines) {
 
 /** Points each month tab's Maint Labor cells (from START on) at Timesheet Labor. */
 function linkMonthTabs_(ss) {
-  const out = { cells: 0, kept: [], missing: [] };
+  const out = { cells: 0, kept: [], missing: [], noAdmin: [] };
   const first = START.year + '-' + String(START.month).padStart(2, '0');
   ss.getSheets().forEach((sheet) => {
     const month = tabMonth_(sheet.getName());
@@ -377,9 +387,11 @@ function linkMonthTabs_(ss) {
     const range = sheet.getRange(row, 1, 1, lastCol);
     const formulas = range.getFormulas()[0];
     const values = range.getValues()[0];
+    let lastBuilding = -1;
     heads.forEach((h, c) => {
       const b = buildingOf_(h);
       if (typeof b !== 'number' || b < 0) return;
+      lastBuilding = c;
       const ref = "'" + TABS.labor + "'!" + laborCol_(b) + laborRow_(month);
       const next = linkFormula_(formulas[c], values[c], ref);
       if (next) { sheet.getRange(row, c + 1).setFormula(next); out.cells += 1; }
@@ -387,8 +399,176 @@ function linkMonthTabs_(ss) {
         out.kept.push(sheet.getName() + ' ' + BUILDINGS[b].label);
       }
     });
+    if (lastBuilding >= 0) adminRow_(sheet, labels, start, row, lastBuilding + 2, month, out);
   });
   return out;
+}
+
+/** The Evolution24 Admin line: in the blank row under "TOTAL ... EXPENSES DUE", so it is in no
+ *  building's total and no row moves; its amount in the first column after the buildings, linked
+ *  to Timesheet Labor. Left alone (and listed) if that row already holds something else. */
+function adminRow_(sheet, labels, start, maintRow, col, month, out) {
+  const total = labels.findIndex((s, i) => i > start && /^total\b.*\bexpenses due/i.test(s));
+  if (total < 0) { out.noAdmin.push(sheet.getName()); return; }
+  const row = total + 2;                       // the row under the total (labels[] is 0-based)
+  const label = text_(sheet.getRange(row, 2).getValue());
+  const cells = sheet.getRange(row, 3, 1, Math.max(col - 2, 1)).getValues()[0];
+  const ours = label === ADMIN_ROW;
+  if (!ours && (label || cells.some((v) => v !== '' && v !== null))) { out.noAdmin.push(sheet.getName()); return; }
+  const ref = "'" + TABS.labor + "'!" + laborCol_(BUILDINGS.length + 1) + laborRow_(month);
+  if (!ours) {
+    sheet.getRange(row, 2).setValue(ADMIN_ROW).setFontWeight('bold')
+      .setNote('Office time from the contractor timesheets (logged as Evolution24 Admin). Billed to no building, '
+        + 'so it is in no total above. From the Timesheet Labor tab.');
+  }
+  const cell = sheet.getRange(row, col);
+  const next = linkFormula_(cell.getFormula(), cell.getValue(), ref);
+  if (next) {
+    cell.setFormula(next).setNumberFormat(sheet.getRange(maintRow, col - 1).getNumberFormat()).setFontWeight('bold');
+    out.cells += 1;
+  }
+}
+
+/* ---- the brand treatment ---------------------------------------------------------------- */
+/* Evolution24 > Brand the workbook: our colours and type on every visible tab. Formatting only:
+   no value, formula, row or column changes, so nothing that adds up or links can break. Safe to run
+   again, e.g. after making a new month's tab. Colours someone added to mark something (the bright
+   green block of fee lines, the grey carry-over line) keep their meaning as a softer brand tint. */
+
+const SECTION = /^(income|current month expenses|past expenses due|mgmt fees paid|expenses paid|expense variance|income variance|management fees)/i;
+const TOTAL_ROW = /^(total|ytd total|under \(carryover\))/i;
+
+/** What kind of line a ledger row is: 'head' (row 1), 'total', 'section', 'admin' or 'line'. */
+function rowKind_(row, a, b) {
+  if (row === 1) return 'head';
+  const label = text_(b);
+  if (label === ADMIN_ROW) return 'admin';
+  if (label && (text_(a) || SECTION.test(label))) return 'section';   // a month in A heads a section
+  if (TOTAL_ROW.test(label)) return 'total';
+  return 'line';
+}
+
+/** A colour someone picked, as the brand tint closest in meaning; white and our own stay. */
+function brandTint_(hex) {
+  const h = String(hex || '').toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(h) || h === '#ffffff') return null;
+  if ([INK, CREAM, TAN, PAPER, ACCENT, INPUT, LINE].map((c) => c.toLowerCase()).indexOf(h) >= 0) return null;
+  const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  if (max - min < 24) return PAPER;                                      // greys
+  if (g === max && g - Math.max(r, b) > 20) return '#E1E8D4';            // greens: sage
+  if (r === max && g > b + 40 && g > 150) return '#F3E3C8';              // yellows, oranges: light tan
+  if (r === max) return '#F2DAD3';                                       // reds, pinks: blush
+  return '#DCE5EC';                                                      // blues, purples: mist
+}
+
+function isLedger_(sheet) {
+  const lastCol = Math.min(sheet.getLastColumn(), 30);
+  if (lastCol < 4) return false;
+  const heads = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  return heads.filter((h) => typeof buildingOf_(h) === 'number' && buildingOf_(h) >= 0).length >= 3;
+}
+
+function brandWorkbook() {
+  const ss = SpreadsheetApp.getActive();
+  let done = 0;
+  ss.getSheets().forEach((sheet) => {
+    if (sheet.isSheetHidden()) return;
+    const name = sheet.getName();
+    if (name === TABS.people || name === TABS.labor || name === TABS.lines) { brandOwn_(sheet); done += 1; return; }
+    if (isLedger_(sheet)) brandLedger_(sheet); else brandPlain_(sheet);
+    sheet.setTabColor(tabMonth_(name) ? TAN : /summary|fees paid/i.test(name) ? INK : MUTED);
+    done += 1;
+  });
+  toast_('Brand treatment applied to ' + done + ' tabs.');
+}
+
+/** The month tabs and the summaries: buildings across, lines down. */
+function brandLedger_(sheet) {
+  const rows = Math.min(sheet.getLastRow(), 200);
+  const cols = Math.min(sheet.getLastColumn(), 30);
+  if (rows < 1 || cols < 1) return;
+  const all = sheet.getRange(1, 1, rows, cols);
+  const values = all.getValues();
+  const formats = all.getNumberFormats();
+  const bgs = all.getBackgrounds();
+  const outBg = [], outColour = [], outWeight = [], outFormat = [], outAlign = [];
+  for (let r = 0; r < rows; r++) {
+    const kind = rowKind_(r + 1, values[r][0], values[r][1]);
+    const bg = [], colour = [], weight = [], format = [], align = [];
+    for (let c = 0; c < cols; c++) {
+      const v = values[r][c];
+      const numeric = typeof v === 'number' || (formats[r][c] && /[0#]/.test(formats[r][c]));
+      const pct = /%/.test(formats[r][c] || '');
+      let b = brandTint_(bgs[r][c]) || WHITE;
+      let f = INK;
+      let w = 'normal';
+      if (kind === 'head') { b = INK; f = CREAM; w = 'bold'; }
+      else if (kind === 'section') { b = c < 2 ? TAN : '#EFDDC4'; w = 'bold'; }
+      else if (kind === 'total') { b = CREAM; w = 'bold'; }
+      else if (kind === 'admin') { f = ACCENT; w = c === 1 || numeric ? 'bold' : 'normal'; }
+      if (c === 0 && kind !== 'head') { f = kind === 'section' ? INK : ACCENT; w = 'bold'; }
+      bg.push(b);
+      colour.push(f);
+      weight.push(w);
+      format.push(c >= 2 && kind !== 'head' && typeof v !== 'string' && !pct && (numeric || v === '') ? MONEY : (formats[r][c] || ''));
+      align.push(kind === 'head' ? (c >= 2 ? 'center' : 'left') : c >= 2 ? 'right' : 'left');
+    }
+    outBg.push(bg); outColour.push(colour); outWeight.push(weight); outFormat.push(format); outAlign.push(align);
+  }
+  sheet.setHiddenGridlines(true);
+  all.setFontFamily(SANS).setFontSize(10).setVerticalAlignment('middle')
+    .setBackgrounds(outBg).setFontColors(outColour).setFontWeights(outWeight)
+    .setNumberFormats(outFormat).setHorizontalAlignments(outAlign);
+  all.setBorder(false, false, false, false, false, false);
+  sheet.getRange(1, 1, 1, cols).setWrap(true).setFontSize(9);
+  sheet.setRowHeight(1, 40);
+  // A hairline under every line, a firm rule over every total.
+  sheet.getRange(2, 1, Math.max(rows - 1, 1), cols)
+    .setBorder(null, null, true, null, null, true, LINE, SpreadsheetApp.BorderStyle.SOLID);
+  for (let r = 1; r < rows; r++) {
+    if (rowKind_(r + 1, values[r][0], values[r][1]) === 'total') {
+      sheet.getRange(r + 1, 1, 1, cols).setBorder(true, null, null, null, null, null, INK, SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+    }
+  }
+  sheet.setColumnWidth(1, 120);
+  sheet.setColumnWidth(2, 340);
+  for (let c = 3; c <= cols; c++) {
+    const h = values[0][c - 1];
+    sheet.setColumnWidth(c, typeof buildingOf_(h) === 'number' && buildingOf_(h) >= 0 ? 108 : (h ? 90 : 24));
+  }
+  sheet.setFrozenRows(1);
+  sheet.setFrozenColumns(2);
+}
+
+/** Notes, Mgmt Fees Paid and anything else: our type, and an ink band on a heading row. */
+function brandPlain_(sheet) {
+  const rows = Math.min(sheet.getLastRow(), 400);
+  const cols = Math.min(sheet.getLastColumn(), 30);
+  if (rows < 1 || cols < 1) return;
+  const all = sheet.getRange(1, 1, rows, cols);
+  all.setFontFamily(SANS).setFontSize(10).setFontColor(INK).setVerticalAlignment('middle');
+  const bgs = all.getBackgrounds().map((row) => row.map((h) => brandTint_(h) || WHITE));
+  all.setBackgrounds(bgs);
+  sheet.getRange(1, 1, 1, cols).setBackground(INK).setFontColor(CREAM).setFontWeight('bold');
+  sheet.setRowHeight(1, 32);
+  sheet.setHiddenGridlines(true);
+  sheet.getRange(2, 1, Math.max(rows - 1, 1), cols)
+    .setBorder(null, null, true, null, null, true, LINE, SpreadsheetApp.BorderStyle.SOLID);
+  sheet.setFrozenRows(1);
+}
+
+/** Contractors, Timesheet Labor, Timesheet Lines. */
+function brandOwn_(sheet) {
+  const rows = Math.max(sheet.getLastRow(), 3);
+  const cols = Math.max(sheet.getLastColumn(), 3);
+  sheet.getRange(1, 1, rows, cols).setFontFamily(SANS).setVerticalAlignment('middle');
+  sheet.setHiddenGridlines(true);
+  if (sheet.getName() !== TABS.lines) {
+    sheet.getRange('A1').setFontColor(ACCENT).setFontSize(14).setFontWeight('bold');
+    sheet.setRowHeight(1, 34);
+  }
+  sheet.setTabColor(ACCENT);
 }
 
 /* ---- small things ----------------------------------------------------------------------- */
