@@ -57,7 +57,7 @@ const SHARED = /^(office|all properties|office\s*\/\s*all properties)$/i;
 // the first refresh, the Properties tab is the list. Matches tools/pay-log/make.py's property list.
 const BUILDINGS = ['301 Central Avenue', '145 South Fitzhugh', 'Water Street', 'The Biltmore', '181 St. Paul',
   'Charlotte Square', '2215 James Street', '121 Park Drive', '379 South Main', '561 South Main', '31 Genesee Street',
-  '440 Armstrong', '444 Armstrong', '452 Armstrong', '4940 Hillcrest', '300 Alexander'];
+  '440 Armstrong', '444 Armstrong', '452 Armstrong', '4940 Hillcrest', '357 Alexander'];
 const SHARES_FIRST_ROW = 7;
 const NO_PROPERTY = '(no property)';
 
