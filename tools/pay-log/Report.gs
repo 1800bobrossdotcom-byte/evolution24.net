@@ -23,7 +23,7 @@
  *  Data        every line read from the pay logs, after sharing: person, date, property, what it
  *              was logged as, hours, pay. Rewritten on each refresh; use it for your own pivots.
  *
- * Office / all properties: hours logged against "Office / all properties" (or "Office", or "All
+ * Evolution24 Admin: hours logged against "Evolution24 Admin" (or, on older pay logs, "Office / all properties", "Office" or "All
  * properties") belong to every building, so the report shares them, and their pay, across the
  * buildings on the Properties tab in proportion to each one's share: equal shares to start with;
  * put in unit counts to share by size, or 0 to leave a building out. The pay logs keep the line as
@@ -51,8 +51,8 @@ const LOG_FIRST_ROW = 11;
 const SLOTS = 6;            // property and hours slots in each day's row
 const SLOT_PAY_COL = 18;    // R: the first slot's pay (hidden)
 const TABS = { report: 'Report', month: 'By month', properties: 'Properties', data: 'Data' };
-const SHARED_LABEL = 'Office / all properties';
-const SHARED = /^(office|all properties|office\s*\/\s*all properties)$/i;
+const SHARED_LABEL = 'Evolution24 Admin';
+const SHARED = /^(evolution\s*24 admin|office|all properties|office\s*\/\s*all properties)$/i;
 // The buildings that share office / all-properties time, an equal share each to start with; after
 // the first refresh, the Properties tab is the list. Matches tools/pay-log/make.py's property list.
 const BUILDINGS = ['301 Central Avenue', '145 South Fitzhugh', 'Water Street', 'The Biltmore', '181 St. Paul',

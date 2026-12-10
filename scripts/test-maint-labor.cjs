@@ -10,7 +10,7 @@ const assert = require('assert');
 const CODE = fs.readFileSync(path.join(__dirname, '..', 'tools', 'mgmt-fees', 'MaintLabor.gs'), 'utf8');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(CODE + '\n;this.T = { buildingOf_, tabMonth_, laborRow_, laborCol_, linkFormula_, splitCents_, tally_, monthsThrough_, linkMonthTabs_, BUILDINGS };', ctx);
+vm.runInContext(CODE + '\n;this.T = { buildingOf_, tabMonth_, laborRow_, laborCol_, linkFormula_, tally_, monthsThrough_, linkMonthTabs_, BUILDINGS };', ctx);
 const T = ctx.T;
 
 let n = 0;
@@ -30,7 +30,7 @@ test('pay-log names, month-tab headings and Summary headings all find their buil
     '2215 James Street': '2215 James St', '121 Park Drive': '121 Park Dr',
   };
   for (const [name, label] of Object.entries(cases)) assert.strictEqual(T.buildingOf_(name), col(label), name);
-  assert.strictEqual(T.buildingOf_('Office / all properties'), 'shared');
+  for (const admin of ['Evolution24 Admin', 'Office / all properties', 'Office']) assert.strictEqual(T.buildingOf_(admin), 'admin', admin);
   for (const other of ['The Biltmore', '444 Armstrong', '4940 Hillcrest', 'Property', 'Check', '']) {
     assert.strictEqual(T.buildingOf_(other), -1, other);
   }
@@ -49,10 +49,10 @@ test('month tab names', () => {
   assert.deepStrictEqual(Array.from(T.monthsThrough_('2027-02-14')), ['2026-12', '2027-01', '2027-02']);
 });
 
-test('office time is split to the cent; other buildings are not billed here', () => {
-  assert.deepStrictEqual(Array.from(T.splitCents_(10258, 11)), [933, 933, 933, 933, 933, 933, 932, 932, 932, 932, 932]);
+test('Evolution24 Admin is totalled on its own, never added to a building; other buildings are not billed here', () => {
   const lines = [
     { person: 'Bill', day: '2026-12-02', property: 'Office / all properties', hours: 2, pay: 102.58 },
+    { person: 'Gianni ($23 role)', day: '2026-12-02', property: 'Evolution24 Admin', hours: 1, pay: 23 },
     { person: 'Summer', day: '2026-12-03', property: '301 Central Avenue', hours: 61, pay: 1708 },
     { person: 'Neven', day: '2026-12-04', property: 'Water Street', hours: 15, pay: 375 },
     { person: 'Bill', day: '2026-12-05', property: 'The Biltmore', hours: 6.5, pay: 321.98 },
@@ -61,15 +61,16 @@ test('office time is split to the cent; other buildings are not billed here', ()
   ];
   const t = T.tally_(lines, ['2026-12', '2027-01']);
   const dec = t.by['2026-12'];
-  assert.strictEqual(dec.cents[col('301 Central Ave')], 170800 + 933);
-  assert.strictEqual(dec.cents[col('168-176 N. Water St')], 37500 + 933);
-  assert.strictEqual(dec.cents[col('Charlotte Square')], 932);
+  assert.strictEqual(dec.cents[col('301 Central Ave')], 170800);
+  assert.strictEqual(dec.cents[col('168-176 N. Water St')], 37500);
+  assert.strictEqual(dec.cents[col('Charlotte Square')], 0);
+  assert.strictEqual(dec.admin, 10258 + 2300);
   assert.strictEqual(dec.notHere, 32198);
-  assert.strictEqual(dec.cents.reduce((a, b) => a + b, 0), 170800 + 37500 + 10258);
+  assert.strictEqual(dec.cents.reduce((a, b) => a + b, 0), 170800 + 37500);
   assert.strictEqual(t.by['2027-01'].cents[col('357 Alexander')], 6000);
-  assert.strictEqual(t.lines.length, 5);
+  assert.strictEqual(t.lines.length, 6);
   assert.deepStrictEqual(Array.from(t.lines, (l) => l.to),
-    ['Shared by all 11', '301 Central Ave', '168-176 N. Water St', 'Not billed here', '357 Alexander']);
+    ['Evolution24 Admin', 'Evolution24 Admin', '301 Central Ave', '168-176 N. Water St', 'Not billed here', '357 Alexander']);
 });
 
 test('a Maint Labor cell: blank gets the link, a link keeps its extras, a typed amount stays', () => {

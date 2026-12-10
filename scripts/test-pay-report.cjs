@@ -296,7 +296,7 @@ function expectedLines(logs) {
 }
 
 /** Office / all-properties time shared across the buildings by their shares, as the report should. */
-const SHARED = /^(office|all properties|office\s*\/\s*all properties)$/i;
+const SHARED = /^(evolution\s*24 admin|office|all properties|office\s*\/\s*all properties)$/i;
 const MAKE = fs.readFileSync(path.join(ROOT, 'tools', 'pay-log', 'make.py'), 'utf8');
 const LIST = /PROPERTIES = \[([\s\S]*?)\]/.exec(MAKE)[1].match(/'([^']+)'/g).map((q) => q.slice(1, -1));
 const BUILDINGS = LIST.filter((p) => !SHARED.test(p));
@@ -375,7 +375,7 @@ test('reads the pay logs in every folder of the drive, skips the rest, and lays 
   assert.strictEqual(rows.length, ALLOC.length, 'one Data row per line, office time one per building');
   close(rows.reduce((a, r) => a + r[7], 0), ALL.reduce((a, l) => a + l.hours, 0), 'Data hours: sharing loses none');
   close(rows.reduce((a, r) => a + r[8], 0), ALL.reduce((a, l) => a + l.pay, 0), 'Data pay: sharing loses none');
-  assert(rows.some((r) => r[6] === 'Office / all properties' && r[5] === 'Water Street'), 'shared rows say what they were logged as');
+  assert(rows.some((r) => r[6] === 'Evolution24 Admin' && r[5] === 'Water Street'), 'shared rows say what they were logged as');
   assert(!rows.some((r) => SHARED.test(r[5])), 'no office line left unshared');
   assert.deepStrictEqual([...new Set(rows.filter((r) => r[0] === 'Alex Test').map((r) => r[1]))].sort(), ['Maintenance', 'Management'], 'roles');
   const injected = rows.find((r) => String(r[5]).startsWith('=HYPERLINK'));

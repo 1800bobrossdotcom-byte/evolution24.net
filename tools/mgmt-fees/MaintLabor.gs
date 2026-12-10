@@ -20,7 +20,8 @@
  *                    new contractor by typing their name under the others, as their pay log is named
  *                    ("Evolution24 Pay Log - Name"); paste the pay log's link in column B if it is
  *                    named differently. Column C says what was found.
- *  Timesheet Labor   one row a month from December 2026: each building's labor, the total, and what
+ *  Timesheet Labor   one row a month from December 2026: each building's labor, the total billed to
+ *                    the buildings, Evolution24 Admin (office time, billed to no building), and what
  *                    was logged to buildings that have no column in this workbook (not billed here).
  *  Timesheet Lines   every line it counted: month, contractor, date, building as logged, which
  *                    column it went to, hours, pay. For checking a number.
@@ -31,8 +32,9 @@
  *                    the refresh ends. A new month's tab made by copying the last one is put right
  *                    at the next refresh.
  *
- * Office / all properties: hours logged against "Office / all properties" are shared evenly, to the
- * cent, across the buildings that have a column here.
+ * Evolution24 Admin: hours logged as "Evolution24 Admin" (or, on older pay logs, "Office / all
+ * properties") belong to no building. They are totalled on their own, in the Evolution24 Admin
+ * column, and never added to a building's Maint Labor.
  */
 
 const START = { year: 2026, month: 12 };          // the first month the timesheets fill in
@@ -46,7 +48,8 @@ const FIRST_CONTRACTORS = ['Bill', 'Neven', 'Summer'];
 const PEOPLE_FIRST_ROW = 4;
 const LABOR_FIRST_ROW = 5;  // December 2026's row; each month after it is the next row down
 const LABOR_ROWS = 60;      // months kept on Timesheet Labor (five years)
-const SHARED = /^(office|all properties|office\s*\/\s*all properties)$/i;
+const ADMIN = /^(evolution\s*24 admin|e24 admin|admin|office|all properties|office\s*\/\s*all properties)$/i;
+const ADMIN_LABEL = 'Evolution24 Admin';
 const NOT_HERE = 'Not billed here';
 
 // The buildings with a column in the month tabs, in their order, with every name they go by: the
@@ -232,9 +235,9 @@ const norm_ = (s) => String(s || '').toLowerCase().replace(/\bstreet\b/g, 'st').
   .replace(/\bdrive\b/g, 'dr').replace(/\bsouth\b/g, 's').replace(/\bnorth\b/g, 'n').replace(/\bsquare\b/g, 'sq')
   .replace(/[^a-z0-9]+/g, ' ').trim();
 
-/** The building (index into BUILDINGS) a name stands for, -1 for none, 'shared' for office time. */
+/** The building (index into BUILDINGS) a name stands for, -1 for none, 'admin' for Evolution24 Admin. */
 function buildingOf_(name) {
-  if (SHARED.test(String(name || '').trim())) return 'shared';
+  if (ADMIN.test(String(name || '').trim())) return 'admin';
   const n = norm_(name);
   if (!n) return -1;
   return BUILDINGS.findIndex((b) => b.names.some((x) => norm_(x) === n));
@@ -254,18 +257,11 @@ function monthsThrough_(day) {
   return out;
 }
 
-/** Splits cents evenly over n buildings; the leftover cents go to the first ones. */
-function splitCents_(cents, n) {
-  const each = Math.floor(cents / n);
-  const left = cents - each * n;
-  return Array.from({ length: n }, (_, i) => each + (i < left ? 1 : 0));
-}
-
 /** Totals by month and building, in cents, plus the lines behind them. */
 function tally_(lines, months) {
   const nb = BUILDINGS.length;
   const by = {};
-  months.forEach((m) => { by[m] = { cents: new Array(nb).fill(0), hours: new Array(nb).fill(0), shared: 0, sharedHours: 0, notHere: 0 }; });
+  months.forEach((m) => { by[m] = { cents: new Array(nb).fill(0), hours: new Array(nb).fill(0), admin: 0, adminHours: 0, notHere: 0 }; });
   const out = [];
   lines.forEach((l) => {
     const month = l.day.slice(0, 7);
@@ -274,14 +270,10 @@ function tally_(lines, months) {
     const b = buildingOf_(l.property);
     const t = by[month];
     let to;
-    if (b === 'shared') { t.shared += cents; t.sharedHours += l.hours; to = 'Shared by all ' + nb; }
+    if (b === 'admin') { t.admin += cents; t.adminHours += l.hours; to = ADMIN_LABEL; }
     else if (b < 0) { t.notHere += cents; to = NOT_HERE; }
     else { t.cents[b] += cents; t.hours[b] += l.hours; to = BUILDINGS[b].label; }
     out.push({ month: month, person: l.person, day: l.day, property: l.property || '(none)', to: to, hours: l.hours, pay: l.pay });
-  });
-  months.forEach((m) => {
-    const t = by[m];
-    splitCents_(t.shared, nb).forEach((c, i) => { t.cents[i] += c; t.hours[i] += t.sharedHours / nb; });
   });
   out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.person < b.person ? -1 : a.person > b.person ? 1 : 0));
   return { by: by, lines: out };
@@ -325,25 +317,25 @@ function writeLabor_(ss, labor, months, tz) {
   let sheet = ss.getSheetByName(TABS.labor);
   if (!sheet) sheet = ss.insertSheet(TABS.labor);
   const nb = BUILDINGS.length;
-  const width = nb + 3;
+  const width = nb + 4;
   sheet.getRange('A1').setValue('Maint labor from the contractor timesheets').setFontWeight('bold').setFontSize(13);
   sheet.getRange('A2').setValue('Refreshed ' + Utilities.formatDate(new Date(), tz, 'MMM d, yyyy h:mm a')
-    + '. Pay as logged on each pay log; office / all-properties time shared evenly across the '
-    + nb + ' buildings. Read only: Evolution24 > Refresh maint labor rewrites it.').setFontColor(MUTED);
-  sheet.getRange(4, 1, 1, width).setValues([['Month'].concat(BUILDINGS.map((b) => b.label), ['Total', NOT_HERE])])
+    + '. Pay as logged on each pay log. Evolution24 Admin is office time, billed to no building.'
+    + ' Read only: Evolution24 > Refresh maint labor rewrites it.').setFontColor(MUTED);
+  sheet.getRange(4, 1, 1, width).setValues([['Month'].concat(BUILDINGS.map((b) => b.label), ['Total billed', ADMIN_LABEL, NOT_HERE])])
     .setFontWeight('bold').setBackground(CREAM).setFontColor(INK).setWrap(true);
   const rows = months.map((m) => {
     const t = labor.by[m];
     const [y, mo] = m.split('-').map(Number);
     const cells = t.cents.map((c) => c / 100);
-    return [new Date(y, mo - 1, 1)].concat(cells, [cells.reduce((a, b) => a + b, 0), t.notHere / 100]);
+    return [new Date(y, mo - 1, 1)].concat(cells, [cells.reduce((a, b) => a + b, 0), t.admin / 100, t.notHere / 100]);
   });
   sheet.getRange(LABOR_FIRST_ROW, 1, LABOR_ROWS, width).clearContent();
   if (rows.length) {
     sheet.getRange(LABOR_FIRST_ROW, 1, rows.length, width).setValues(rows);
     sheet.getRange(LABOR_FIRST_ROW, 1, rows.length, 1).setNumberFormat('mmm yyyy');
     sheet.getRange(LABOR_FIRST_ROW, 2, rows.length, width - 1).setNumberFormat(MONEY);
-    sheet.getRange(LABOR_FIRST_ROW, width - 1, rows.length, 1).setFontWeight('bold');
+    sheet.getRange(LABOR_FIRST_ROW, nb + 2, rows.length, 1).setFontWeight('bold');
   }
   sheet.setFrozenRows(4);
   sheet.setFrozenColumns(1);
