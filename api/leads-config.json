@@ -12,7 +12,7 @@
      "bedrooms": "2"
     },
     "4": {
-     "label": "Unit 4 · 2 bed · $1,795/mo",
+     "label": "Unit 4 · 2 bed · $1,695/mo",
      "bedrooms": "2"
     },
     "6": {
@@ -31,13 +31,13 @@
      "label": "Unit 4-3 · Studio · $1,100/mo",
      "bedrooms": "studio"
     },
+    "34": {
+     "label": "Unit 1-1 · 1 bed · $1,395/mo",
+     "bedrooms": "1"
+    },
     "48": {
      "label": "Unit 4-2 · Studio · $1,395/mo",
      "bedrooms": "studio"
-    },
-    "34": {
-     "label": "Unit 1-1 · 1 bed · $1,550/mo",
-     "bedrooms": "1"
     }
    }
   },
