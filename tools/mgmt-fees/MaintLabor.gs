@@ -20,9 +20,10 @@
  *                    new contractor by typing their name under the others, as their pay log is named
  *                    ("Evolution24 Pay Log - Name"); paste the pay log's link in column B if it is
  *                    named differently. Column C says what was found.
- *  Timesheet Labor   one row a month from December 2026: each building's labor, the total billed to
- *                    the buildings, Evolution24 Admin (office time, billed to no building), and what
- *                    was logged to buildings that have no column in this workbook (not billed here).
+ *  Timesheet Labor   one row a month from December 2026: each building's labor, the total, Evolution24
+ *                    Admin (office time), and what was logged to buildings that have no column in
+ *                    this workbook (not billed here). Further down, each building's share of
+ *                    Evolution24 Admin, month by month.
  *  Timesheet Lines   every line it counted: month, contractor, date, building as logged, which
  *                    column it went to, hours, pay. For checking a number.
  *  Month tabs        from "Dec 2026" on, each building's Maint Labor cell becomes a link to its
@@ -30,13 +31,12 @@
  *                    invoice, add it to the formula: ='Timesheet Labor'!C5+457. A refresh keeps the
  *                    "+457". A cell that already holds a typed amount is left alone and listed when
  *                    the refresh ends. A new month's tab made by copying the last one is put right
- *                    at the next refresh. Each of these tabs also gets an "Evolution24 Admin" line in the
- *                    blank row under "TOTAL ... EXPENSES DUE", its amount (office time, billed to no
- *                    building, so in no total) in the column after Charlotte Square.
+ *                    at the next refresh. Each of these tabs also gets an "Evolution24 Admin" line right
+ *                    under Maint Labor: each building's even share of the office time, in its total.
  *
  * Evolution24 Admin: hours logged as "Evolution24 Admin" (or, on older pay logs, "Office / all
- * properties") belong to no building. They are totalled on their own, in the Evolution24 Admin
- * column, and never added to a building's Maint Labor.
+ * properties") are office time. They are kept out of Maint Labor and shared evenly, to the cent,
+ * across the buildings on their own line, Evolution24 Admin, under Maint Labor.
  */
 
 const START = { year: 2026, month: 12 };          // the first month the timesheets fill in
@@ -50,6 +50,7 @@ const FIRST_CONTRACTORS = ['Bill', 'Neven', 'Summer'];
 const PEOPLE_FIRST_ROW = 4;
 const LABOR_FIRST_ROW = 5;  // December 2026's row; each month after it is the next row down
 const LABOR_ROWS = 60;      // months kept on Timesheet Labor (five years)
+const SHARE_FIRST_ROW = LABOR_FIRST_ROW + LABOR_ROWS + 4;   // December's row in the Admin shares table
 const ADMIN = /^(evolution\s*24 admin|e24 admin|admin|office|all properties|office\s*\/\s*all properties)$/i;
 const ADMIN_LABEL = 'Evolution24 Admin';
 const NOT_HERE = 'Not billed here';
@@ -129,7 +130,6 @@ function refreshMaintLabor() {
     if (read.unpriced) notes.push(read.unpriced + ' h logged without a pay amount (no rate on the pay log?) count as $0.');
     linked.kept.forEach((k) => notes.push(k + ' already had an amount typed in, so it was left as it is.'));
     if (linked.missing.length) notes.push('No Maint Labor line found on: ' + linked.missing.join(', ') + '.');
-    if (linked.noAdmin.length) notes.push('No room for the Evolution24 Admin line (the row under the expenses total is in use) on: ' + linked.noAdmin.join(', ') + '.');
     const msg = 'Maint labor refreshed: ' + labor.lines.length + ' timesheet lines, '
       + linked.cells + ' Maint Labor cells linked.';
     if (notes.length && isInteractive_()) SpreadsheetApp.getUi().alert(msg + '\n\n' + notes.join('\n'));
@@ -267,6 +267,13 @@ function monthsThrough_(day) {
   return out;
 }
 
+/** Splits cents evenly over n buildings; the leftover cents go to the first ones. */
+function splitCents_(cents, n) {
+  const each = Math.floor(cents / n);
+  const left = cents - each * n;
+  return Array.from({ length: n }, (_, i) => each + (i < left ? 1 : 0));
+}
+
 /** Totals by month and building, in cents, plus the lines behind them. */
 function tally_(lines, months) {
   const nb = BUILDINGS.length;
@@ -285,6 +292,7 @@ function tally_(lines, months) {
     else { t.cents[b] += cents; t.hours[b] += l.hours; to = BUILDINGS[b].label; }
     out.push({ month: month, person: l.person, day: l.day, property: l.property || '(none)', to: to, hours: l.hours, pay: l.pay });
   });
+  months.forEach((m) => { by[m].adminShare = splitCents_(by[m].admin, nb); });
   out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.person < b.person ? -1 : a.person > b.person ? 1 : 0));
   return { by: by, lines: out };
 }
@@ -330,7 +338,8 @@ function writeLabor_(ss, labor, months, tz) {
   const width = nb + 4;
   sheet.getRange('A1').setValue('Maint labor from the contractor timesheets').setFontWeight('bold').setFontSize(13);
   sheet.getRange('A2').setValue('Refreshed ' + Utilities.formatDate(new Date(), tz, 'MMM d, yyyy h:mm a')
-    + '. Pay as logged on each pay log. Evolution24 Admin is office time, billed to no building.'
+    + '. Pay as logged on each pay log. Evolution24 Admin (office time) is shared evenly across the '
+    + nb + ' buildings, to the cent: each one\'s share is in the table further down.'
     + ' Read only: Evolution24 > Refresh maint labor rewrites it.').setFontColor(MUTED);
   sheet.getRange(4, 1, 1, width).setValues([['Month'].concat(BUILDINGS.map((b) => b.label), ['Total billed', ADMIN_LABEL, NOT_HERE])])
     .setFontWeight('bold').setBackground(INK).setFontColor(CREAM).setWrap(true);
@@ -346,6 +355,22 @@ function writeLabor_(ss, labor, months, tz) {
     sheet.getRange(LABOR_FIRST_ROW, 1, rows.length, 1).setNumberFormat('mmm yyyy');
     sheet.getRange(LABOR_FIRST_ROW, 2, rows.length, width - 1).setNumberFormat(MONEY);
     sheet.getRange(LABOR_FIRST_ROW, nb + 2, rows.length, 1).setFontWeight('bold');
+  }
+  // Evolution24 Admin, each building's share: what the month tabs' Evolution24 Admin line shows.
+  sheet.getRange(SHARE_FIRST_ROW - 2, 1).setValue(ADMIN_LABEL + ': each building\'s share')
+    .setFontWeight('bold').setFontSize(12);
+  sheet.getRange(SHARE_FIRST_ROW - 1, 1, 1, nb + 2).setValues([['Month'].concat(BUILDINGS.map((b) => b.label), ['Total'])])
+    .setFontWeight('bold').setBackground(INK).setFontColor(CREAM).setWrap(true);
+  const shares = months.map((m) => {
+    const [y, mo] = m.split('-').map(Number);
+    const cells = labor.by[m].adminShare.map((c) => c / 100);
+    return [new Date(y, mo - 1, 1)].concat(cells, [labor.by[m].admin / 100]);
+  });
+  sheet.getRange(SHARE_FIRST_ROW, 1, LABOR_ROWS, nb + 2).clearContent();
+  if (shares.length) {
+    sheet.getRange(SHARE_FIRST_ROW, 1, shares.length, nb + 2).setValues(shares);
+    sheet.getRange(SHARE_FIRST_ROW, 1, shares.length, 1).setNumberFormat('mmm yyyy');
+    sheet.getRange(SHARE_FIRST_ROW, 2, shares.length, nb + 1).setNumberFormat(MONEY);
   }
   sheet.setFrozenRows(4);
   sheet.setFrozenColumns(1);
@@ -370,7 +395,7 @@ function writeLines_(ss, lines) {
 
 /** Points each month tab's Maint Labor cells (from START on) at Timesheet Labor. */
 function linkMonthTabs_(ss) {
-  const out = { cells: 0, kept: [], missing: [], noAdmin: [] };
+  const out = { cells: 0, kept: [], missing: [] };
   const first = START.year + '-' + String(START.month).padStart(2, '0');
   ss.getSheets().forEach((sheet) => {
     const month = tabMonth_(sheet.getName());
@@ -399,34 +424,42 @@ function linkMonthTabs_(ss) {
         out.kept.push(sheet.getName() + ' ' + BUILDINGS[b].label);
       }
     });
-    if (lastBuilding >= 0) adminRow_(sheet, labels, start, row, lastBuilding + 2, month, out);
+    if (lastBuilding >= 0) adminRow_(sheet, labels, start, row, heads, month, out);
   });
   return out;
 }
 
-/** The Evolution24 Admin line: in the blank row under "TOTAL ... EXPENSES DUE", so it is in no
- *  building's total and no row moves; its amount in the first column after the buildings, linked
- *  to Timesheet Labor. Left alone (and listed) if that row already holds something else. */
-function adminRow_(sheet, labels, start, maintRow, col, month, out) {
+/** The Evolution24 Admin line, right under Maint Labor in the month's expenses, so each building's
+ *  share of office time is in its total. Made once (a row inserted under Maint Labor: Sheets moves
+ *  the totals and other tabs' references along with it), then each building's cell is linked to its
+ *  share on Timesheet Labor, like Maint Labor. */
+function adminRow_(sheet, labels, start, maintRow, heads, month, out) {
   const total = labels.findIndex((s, i) => i > start && /^total\b.*\bexpenses due/i.test(s));
-  if (total < 0) { out.noAdmin.push(sheet.getName()); return; }
-  const row = total + 2;                       // the row under the total (labels[] is 0-based)
-  const label = text_(sheet.getRange(row, 2).getValue());
-  const cells = sheet.getRange(row, 3, 1, Math.max(col - 2, 1)).getValues()[0];
-  const ours = label === ADMIN_ROW;
-  if (!ours && (label || cells.some((v) => v !== '' && v !== null))) { out.noAdmin.push(sheet.getName()); return; }
-  const ref = "'" + TABS.labor + "'!" + laborCol_(BUILDINGS.length + 1) + laborRow_(month);
-  if (!ours) {
-    sheet.getRange(row, 2).setValue(ADMIN_ROW).setFontWeight('bold')
-      .setNote('Office time from the contractor timesheets (logged as Evolution24 Admin). Billed to no building, '
-        + 'so it is in no total above. From the Timesheet Labor tab.');
+  // An earlier version put the line under the total, apart from it: take that one away.
+  if (total >= 0) {
+    for (let i = total + 1; i <= total + 2 && i < labels.length; i++) {
+      if (labels[i] === ADMIN_ROW) { sheet.getRange(i + 1, 1, 1, heads.length).clearContent(); labels[i] = ''; }
+    }
   }
-  const cell = sheet.getRange(row, col);
-  const next = linkFormula_(cell.getFormula(), cell.getValue(), ref);
-  if (next) {
-    cell.setFormula(next).setNumberFormat(sheet.getRange(maintRow, col - 1).getNumberFormat()).setFontWeight('bold');
-    out.cells += 1;
+  let at = labels.findIndex((s, i) => i > start && (total < 0 || i < total) && s === ADMIN_ROW);
+  if (at < 0) {
+    sheet.insertRowAfter(maintRow);
+    sheet.getRange(maintRow + 1, 2).setValue(ADMIN_ROW)
+      .setNote('Office time from the contractor timesheets (logged as Evolution24 Admin), shared evenly across '
+        + 'the buildings. From the Timesheet Labor tab.');
+    at = maintRow;                                   // 0-based index of the new row
   }
+  const row = at + 1;
+  const range = sheet.getRange(row, 1, 1, heads.length);
+  const formulas = range.getFormulas()[0];
+  const values = range.getValues()[0];
+  const shareRow = SHARE_FIRST_ROW + (laborRow_(month) - LABOR_FIRST_ROW);
+  heads.forEach((h, c) => {
+    const b = buildingOf_(h);
+    if (typeof b !== 'number' || b < 0) return;
+    const next = linkFormula_(formulas[c], values[c], "'" + TABS.labor + "'!" + laborCol_(b) + shareRow);
+    if (next) { sheet.getRange(row, c + 1).setFormula(next); out.cells += 1; }
+  });
 }
 
 /* ---- the brand treatment ---------------------------------------------------------------- */
@@ -438,11 +471,10 @@ function adminRow_(sheet, labels, start, maintRow, col, month, out) {
 const SECTION = /^(income|current month expenses|past expenses due|mgmt fees paid|expenses paid|expense variance|income variance|management fees)/i;
 const TOTAL_ROW = /^(total|ytd total|under \(carryover\))/i;
 
-/** What kind of line a ledger row is: 'head' (row 1), 'total', 'section', 'admin' or 'line'. */
+/** What kind of line a ledger row is: 'head' (row 1), 'total', 'section' or 'line'. */
 function rowKind_(row, a, b) {
   if (row === 1) return 'head';
   const label = text_(b);
-  if (label === ADMIN_ROW) return 'admin';
   if (label && (text_(a) || SECTION.test(label))) return 'section';   // a month in A heads a section
   if (TOTAL_ROW.test(label)) return 'total';
   return 'line';
@@ -506,7 +538,6 @@ function brandLedger_(sheet) {
       if (kind === 'head') { b = INK; f = CREAM; w = 'bold'; }
       else if (kind === 'section') { b = c < 2 ? TAN : '#EFDDC4'; w = 'bold'; }
       else if (kind === 'total') { b = CREAM; w = 'bold'; }
-      else if (kind === 'admin') { f = ACCENT; w = c === 1 || numeric ? 'bold' : 'normal'; }
       if (c === 0 && kind !== 'head') { f = kind === 'section' ? INK : ACCENT; w = 'bold'; }
       bg.push(b);
       colour.push(f);

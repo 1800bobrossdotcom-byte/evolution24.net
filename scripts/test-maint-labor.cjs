@@ -49,7 +49,7 @@ test('month tab names', () => {
   assert.deepStrictEqual(Array.from(T.monthsThrough_('2027-02-14')), ['2026-12', '2027-01', '2027-02']);
 });
 
-test('Evolution24 Admin is totalled on its own, never added to a building; other buildings are not billed here', () => {
+test('Evolution24 Admin is kept out of Maint Labor and shared evenly to the cent; other buildings are not billed here', () => {
   const lines = [
     { person: 'Bill', day: '2026-12-02', property: 'Office / all properties', hours: 2, pay: 102.58 },
     { person: 'Gianni ($23 role)', day: '2026-12-02', property: 'Evolution24 Admin', hours: 1, pay: 23 },
@@ -65,6 +65,7 @@ test('Evolution24 Admin is totalled on its own, never added to a building; other
   assert.strictEqual(dec.cents[col('168-176 N. Water St')], 37500);
   assert.strictEqual(dec.cents[col('Charlotte Square')], 0);
   assert.strictEqual(dec.admin, 10258 + 2300);
+  assert.deepStrictEqual(Array.from(dec.adminShare), [1142, 1142, 1142, 1142, 1142, 1142, 1142, 1141, 1141, 1141, 1141]);
   assert.strictEqual(dec.notHere, 32198);
   assert.strictEqual(dec.cents.reduce((a, b) => a + b, 0), 170800 + 37500);
   assert.strictEqual(t.by['2027-01'].cents[col('357 Alexander')], 6000);
@@ -108,8 +109,10 @@ function tab(name, offset, maint) {
     setNote() { return this; },
     setFontWeight() { return this; },
     setNumberFormat() { return this; },
+    clearContent() { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) grid[r - 1 + i][c - 1 + j] = { v: '', f: '' }; return this; },
   });
-  return { grid, getName: () => name, getLastRow: () => rows, getLastColumn: () => cols, getRange: range };
+  return { grid, getName: () => name, getLastRow: () => grid.length, getLastColumn: () => cols, getRange: range,
+    insertRowAfter: (r) => grid.splice(r, 0, Array.from({ length: cols }, () => ({ v: '', f: '' }))) };
 }
 
 test('linking: the right row, the right columns (also when they start early), Past Expenses untouched', () => {
@@ -126,14 +129,15 @@ test('linking: the right row, the right columns (also when they start early), Pa
   assert.strictEqual(nov.grid[27][3].f, '');                            // before December: untouched
   assert.strictEqual(dec.grid[41][3].f, '');
   assert.deepStrictEqual(Array.from(out.kept), ['Dec 2026 301 Central Ave']);
-  assert.strictEqual(dec.grid[32][1].v, 'Evolution24 Admin');         // the blank row under the total
-  assert.strictEqual(dec.grid[32][14].f, "='Timesheet Labor'!N5");    // after Charlotte Square: the Admin column
-  assert.strictEqual(jan.grid[32][13].f, "='Timesheet Labor'!N6");    // one column early there too
-  assert.strictEqual(dec.grid[32][13].f, '');                          // no building's cell
-  assert.strictEqual(out.cells, 10 + 11 + 2);
+  assert.strictEqual(dec.grid[28][1].v, 'Evolution24 Admin');         // right under Maint Labor
+  assert.strictEqual(dec.grid[28][3].f, "='Timesheet Labor'!B69");    // 561 Main St's share, December
+  assert.strictEqual(dec.grid[28][13].f, "='Timesheet Labor'!L69");   // Charlotte Square's share
+  assert.strictEqual(jan.grid[28][2].f, "='Timesheet Labor'!B70");    // January, columns one early
+  assert.strictEqual(dec.grid[32][1].v, 'TOTAL SEPTEMBER EXPENSES DUE: ');   // the total moved down one
+  assert.strictEqual(out.cells, 10 + 11 + 11 + 11);
   const again = T.linkMonthTabs_({ getSheets: () => [dec] });         // a second refresh: nothing to do
   assert.strictEqual(again.cells, 0);
-  assert.strictEqual(again.noAdmin.length, 0);
+  assert.strictEqual(dec.grid.filter((r) => r[1].v === 'Evolution24 Admin').length, 1);
 });
 
 test('brand: what kind of line each row is, and highlight colours as brand tints', () => {
@@ -147,7 +151,7 @@ test('brand: what kind of line each row is, and highlight colours as brand tints
   assert.strictEqual(T.rowKind_(18, '', '   Under (Carryover)/Over'), 'total');
   assert.strictEqual(T.rowKind_(19, '', 'YTD Total Variance through August 2026'), 'total');
   assert.strictEqual(T.rowKind_(28, '', 'Maint Labor'), 'line');
-  assert.strictEqual(T.rowKind_(33, '', 'Evolution24 Admin'), 'admin');
+  assert.strictEqual(T.rowKind_(29, '', 'Evolution24 Admin'), 'line');
   assert.strictEqual(T.brandTint_('#00ff00'), '#E1E8D4');   // the bright green block
   assert.strictEqual(T.brandTint_('#cccccc'), '#F4F1EA');   // the grey carry-over line
   assert.strictEqual(T.brandTint_('#ffff00'), '#F3E3C8');
