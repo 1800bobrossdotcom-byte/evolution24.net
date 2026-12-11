@@ -1710,7 +1710,7 @@ def property_page(p):
     if shops:
         rows = "".join(f'''<tr><td data-k="Unit">{esc(c['unit'])}</td><td>Commercial space</td>
   <td data-k="">{f"{c['sqft']:,} sq ft" if c.get('sqft') else '—'}</td>
-  <td class="u-rent">{money(c['rent'])}<small>/mo</small></td>
+  <td class="u-rent">{money(c['rent'])}<small>/mo{f" + {esc(c['plus'])}" if c.get('plus') else ''}</small></td>
   <td class="u-act"><a class="btn" href="#enquire" aria-label="Ask about commercial unit {esc(c['unit'])} at {esc(p['name'])}">Ask about it {icon('arrow')}</a></td></tr>'''
                        for c in sorted(shops, key=lambda c: c['rent']))
         units += f"""<section class="section ink section--tight" id="commercial">

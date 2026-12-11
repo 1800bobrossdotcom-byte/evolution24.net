@@ -277,10 +277,17 @@
     {
      "unit": "179",
      "sqft": 1915,
-     "rent": 3022,
-     "note": "Commercial space"
+     "rent": 2550,
+     "note": "Commercial space",
+     "plus": "taxes"
     }
-   ]
+   ],
+   "commercial_rent": {
+    "179": {
+     "rent": 2550,
+     "plus": "taxes"
+    }
+   }
   },
   {
    "slug": "charlotte-square",

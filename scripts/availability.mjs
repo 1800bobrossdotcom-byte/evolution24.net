@@ -428,7 +428,11 @@ export function apply(data, unitsByPid, today, web = null, sheet = null) {
       const shops = entries.filter((e) => e && e.commercial && Number(e.rent) > 0).map((e) => {
         const rm = byKey.get(unitKey(e.unit));
         const sqft = has(e.sqft) ? Number(e.sqft) : rm && rm.sqft ? Math.round(rm.sqft) : null;
-        return { unit: String(e.unit), ...(sqft ? { sqft } : {}), rent: Math.round(Number(e.rent)), note: 'Commercial space' };
+        // A listing price set by hand (properties.json "commercial_rent", e.g. "$2,550 + taxes")
+        // stands over the worksheet's Total Amount Due, which can include the tax.
+        const fixed = (p.commercial_rent || {})[String(e.unit)];
+        const rent = fixed && Number(fixed.rent) > 0 ? Math.round(Number(fixed.rent)) : Math.round(Number(e.rent));
+        return { unit: String(e.unit), ...(sqft ? { sqft } : {}), rent, ...(fixed && fixed.plus ? { plus: String(fixed.plus) } : {}), note: 'Commercial space' };
       });
       if (shops.length) p.commercial = shops; else delete p.commercial;
       if (JSON.stringify(p.commercial || []) !== before) {
