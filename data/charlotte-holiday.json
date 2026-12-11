@@ -32,6 +32,16 @@
    "available": "now"
   },
   {
+   "unit": "402",
+   "beds": 2,
+   "baths": 2,
+   "den": true,
+   "sqft": 1640,
+   "rent": 3295,
+   "ami": false,
+   "available": "now"
+  },
+  {
    "unit": "218",
    "beds": 3,
    "baths": 2,
