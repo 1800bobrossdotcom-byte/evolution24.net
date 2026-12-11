@@ -278,8 +278,8 @@
      "unit": "179",
      "sqft": 1915,
      "rent": 2550,
-     "note": "Commercial space",
-     "plus": "taxes"
+     "plus": "taxes",
+     "note": "Commercial space"
     }
    ],
    "commercial_rent": {
