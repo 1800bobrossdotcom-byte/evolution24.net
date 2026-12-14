@@ -91,15 +91,6 @@
      "rent": 1395
     },
     {
-     "uid": 48,
-     "unit": "4-2",
-     "beds": 0,
-     "baths": 1,
-     "sqft": 450,
-     "rent": 1395,
-     "note": "Furnished"
-    },
-    {
      "uid": 49,
      "unit": "4-3",
      "beds": 0,
