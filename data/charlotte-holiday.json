@@ -2,16 +2,6 @@
  "until": "2026-12-31",
  "units": [
   {
-   "unit": "301",
-   "beds": 1,
-   "baths": 1,
-   "den": false,
-   "sqft": 900,
-   "rent": 1895,
-   "ami": false,
-   "available": "now"
-  },
-  {
    "unit": "320",
    "beds": 1,
    "baths": 1,
@@ -28,16 +18,6 @@
    "den": false,
    "sqft": 1450,
    "rent": 2895,
-   "ami": false,
-   "available": "now"
-  },
-  {
-   "unit": "402",
-   "beds": 2,
-   "baths": 2,
-   "den": true,
-   "sqft": 1640,
-   "rent": 3295,
    "ami": false,
    "available": "now"
   },
