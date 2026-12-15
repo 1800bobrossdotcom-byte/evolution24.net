@@ -108,6 +108,16 @@
    "permanent": true
   },
   {
+   "source": "/review",
+   "destination": "https://g.page/r/CZn4J6gmovw8EBM/review",
+   "permanent": true
+  },
+  {
+   "source": "/review/",
+   "destination": "https://g.page/r/CZn4J6gmovw8EBM/review",
+   "permanent": true
+  },
+  {
    "source": "/property-detail/",
    "has": [
     {

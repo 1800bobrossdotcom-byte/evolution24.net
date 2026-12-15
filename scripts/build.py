@@ -2425,7 +2425,10 @@ REDIRECTS = [("/home/", "/"), ("/feed/", "/"), ("/comments/feed/", "/"),
              ("/apartments/", "/properties/"), ("/about/", "/about-us/"), ("/contact/", "/contact-us/"),
              # Charlotte Square has its own site: its holiday homes and offer, and its employer page, live there
              ("/deals/charlotte-square/", "https://www.charlottesquareroc.com/availability/"),
-             ("/employers/charlotte-square/", "https://www.charlottesquareroc.com/employers/")]
+             ("/employers/charlotte-square/", "https://www.charlottesquareroc.com/employers/"),
+             # The short address on the resident-review flyer, stickers and email (tools/reviews): the
+             # Google Business Profile's review form, so the link can change without reprinting anything
+             ("/review/", "https://g.page/r/CZn4J6gmovw8EBM/review")]
 
 
 def legacy_stub(kind):

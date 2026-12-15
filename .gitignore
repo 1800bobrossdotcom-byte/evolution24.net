@@ -13,3 +13,5 @@ tools/google-business/
 source/drive/
 tools/letterhead/out/
 tools/collateral/out/
+tools/reviews/out/
+tools/reviews/*.zip
