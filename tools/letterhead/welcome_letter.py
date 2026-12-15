@@ -49,6 +49,19 @@ def load(name, path):
 LH = load("letterhead", HERE / "letterhead.py")      # the header, footer, fonts and colours
 build = LH.build
 
+# ---------------------------------------------------------------- the buildings
+# What differs from one building's welcome letter to the next. Add a building here (its address,
+# what the rent includes, its electric company, a photo) and the email is made for it too.
+BUILDINGS = {
+    "301-central-avenue": dict(
+        name="301 Central Avenue", street="301 Central Avenue", csz="Rochester, NY 14605",
+        maps="https://www.google.com/maps/search/301+Central+Avenue",
+        included="Water and garbage", tenant="Electricity, cable and internet",
+        electric=("Rochester Gas & Electric (RG&E)", "RG&E", "1-800-743-2110", "tel:+18007432110", "www.rge.com", "https://www.rge.com"),
+        photo="assets/img/301-central-avenue/301-central-avenue-01-exterior-aerial.jpg", crop=(40, .36),
+        hero="welcome-301-central.jpg"),
+}
+
 # ---------------------------------------------------------------- the letter
 FILE = "301 Central Avenue - Welcome Letter"
 GREETING = "Hi [Tenant Name],"
@@ -367,7 +380,16 @@ def fill_html(text):
     return "".join(out)
 
 
-def email_html(base=HOST):
+def tok(text):
+    """The fill-ins as plain tokens, for Rent Manager's merge fields to replace."""
+    return text.replace("[Tenant Name]", "{{TENANT_NAME}}").replace("_____", "{{UNIT}}")
+
+
+def email_html(base=HOST, key="301-central-avenue", tokens=False):
+    b = BUILDINGS[key]
+    fh = (lambda t: tok(t)) if tokens else fill_html
+    rge_rows = [("Phone", b["electric"][2], b["electric"][3]), ("Website", b["electric"][4], b["electric"][5]),
+                ("Service address", f"{b['street']}, Unit _____, {b['csz']}", b["maps"])]
     a = f'style="color:#{ACCENT};text-decoration:underline"'
     p = lambda t, pad="0 0 14px": f'<p style="margin:{pad};font:16px/1.6 {SANS_E};color:#{INK}">{t}</p>'
     kick = lambda t, c=ACCENT: f'<div style="font:bold 11px/1.2 {SANS_E};letter-spacing:2px;text-transform:uppercase;color:#{c}">{t}</div>'
@@ -378,28 +400,28 @@ def email_html(base=HOST):
     rows = "".join(
         f'<tr><td width="130" valign="top" style="padding:9px 0;border-top:{"1px solid #E4DFD2" if i else "0"};font:bold 11px/1.5 {SANS_E};letter-spacing:2px;text-transform:uppercase;color:#{ACCENT}">{k}</td>'
         f'<td valign="top" style="padding:9px 0;border-top:{"1px solid #E4DFD2" if i else "0"};font:16px/1.5 {SANS_E};color:#{INK}">'
-        + (f'<a href="{url}" {a}>301 Central Avenue</a>{fill_html(", Unit _____, Rochester, NY 14605")}' if "_____" in v else f'<a href="{url}" {a}>{v}</a>')
-        + '</td></tr>' for i, (k, v, url) in enumerate(RGE_ROWS))
+        + (f'<a href="{url}" {a}>{b["street"]}</a>{fh(f", Unit _____, {b["csz"]}")}' if "_____" in v else f'<a href="{url}" {a}>{v}</a>')
+        + '</td></tr>' for i, (k, v, url) in enumerate(rge_rows))
     two = "".join(
         f'<td width="50%" valign="top" bgcolor="#{PAPER}" style="background:#{PAPER};border-left:4px solid #{TAN};padding:14px 16px">'
         f'{kick(k)}<div style="padding-top:5px;font:bold 18px/1.3 {SERIF_E};color:#{INK}">{v}</div></td>' + ('<td width="12"></td>' if i == 0 else "")
-        for i, (k, v) in enumerate((INCLUDED, TENANT)))
+        for i, (k, v) in enumerate((('Included in your rent', b['included']), ('Tenant responsibility', b['tenant']))))
     bullets = "".join(f'<li style="margin:0 0 6px;font:16px/1.55 {SANS_E};color:#{INK}">{o}</li>' for o in INSURANCE_OPTIONS)
     checks = "".join(f'<div style="padding-top:6px;font:bold 15px/1.4 {SANS_E};color:#ffffff"><span style="color:#{TAN};font-size:18px">&#9744;</span>&nbsp; {c}</div>' for c in CHECKLIST)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Welcome to 301 Central Avenue</title></head>
+<title>Welcome to {b['name']}</title></head>
 <body style="margin:0;padding:0;background:#EBE6DA">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EBE6DA"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#{PAPER}">
  <tr><td bgcolor="#{INK}" style="background:#{INK};padding:28px 40px 22px"><img src="{base}/review-logo.png" width="190" alt="Evolution24 Properties" style="display:block;width:190px;height:auto;border:0"></td></tr>
  <tr><td bgcolor="#{INK}" style="background:#{INK};padding:0 40px 30px">{kick("Move-in information", TAN)}
-   <div style="padding-top:8px;font:normal 40px/1.05 {SERIF_E};color:#ffffff">Welcome to <i style="color:#{TAN}">301 Central Avenue</i></div></td></tr>
- <tr><td style="font-size:0;line-height:0"><img src="{base}/welcome-301-central.jpg" width="600" alt="301 Central Avenue, Rochester" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
+   <div style="padding-top:8px;font:normal 40px/1.05 {SERIF_E};color:#ffffff">Welcome to <i style="color:#{TAN}">{b['name']}</i></div></td></tr>
+ <tr><td style="font-size:0;line-height:0"><img src="{base}/{b['hero']}" width="600" alt="{b['name']}, Rochester" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
  <tr><td style="padding:34px 40px 8px">
-  {p(fill_html(GREETING), "0 0 14px")}
+  {p(fh(GREETING), "0 0 14px")}
   {p(INTRO[0])}{p(INTRO[1], "0 0 16px")}
-  {box(kick("Your new address") + f'<div style="padding-top:6px;font:bold 22px/1.3 {SERIF_E};color:#{INK}"><a href="{MAPS}" style="color:#{INK};text-decoration:underline">{ADDRESS[0]}</a>, {fill_html(ADDRESS[1])}<br>{ADDRESS[2]}</div>', PAPER)}
+  {box(kick("Your new address") + f'<div style="padding-top:6px;font:bold 22px/1.3 {SERIF_E};color:#{INK}"><a href="{b['maps']}" style="color:#{INK};text-decoration:underline">{b['street']}</a>, {fh(ADDRESS[1])}<br>{b['csz']}</div>', PAPER)}
 
   {h2("Renters insurance")}
   {p(INSURANCE_1)}{p("You have the option to:", "0 0 8px")}
@@ -421,7 +443,7 @@ def email_html(base=HOST):
   {p(CLOSE, "0 0 18px")}
   <p style="margin:0 0 4px;font:16px/1.6 {SANS_E};color:#{INK}">{SIGN[0]}</p>
   <div style="font:bold 22px/1.2 {SERIF_E};color:#{INK}">{SIGN[1]}</div>
-  <div style="font:13px/1.5 {SANS_E};color:#{MUTED}">{SIGN[2]}<br>{SIGN[3]}</div>
+  <div style="font:13px/1.5 {SANS_E};color:#{MUTED}">{SIGN[2]}<br>{SIGN[3]}<br><a href="mailto:vicki@evolution24.net" style="color:#{ACCENT};text-decoration:none">vicki@evolution24.net</a> &middot; Office {build.PHONE}</div>
  </td></tr>
  <tr><td height="34" style="font-size:0;line-height:0">&nbsp;</td></tr>
  <tr><td bgcolor="#{INK}" style="background:#{INK};padding:22px 40px">
@@ -451,18 +473,23 @@ def main():
 
     site = ROOT / "assets" / "email"
     site.mkdir(parents=True, exist_ok=True)
-    src = Image.open(ROOT / "assets/img/301-central-avenue/301-central-avenue-01-exterior-aerial.jpg").convert("RGB")
-    w, h = src.size
-    src.crop((0, 40, w, 40 + round(w * .36))).save(site / "welcome-301-central.jpg", quality=88, subsampling=0, optimize=True)
-
-    (OUT / "welcome-email.html").write_text(email_html())
-    (work / "preview.html").write_text(email_html(site.as_uri()))
     script = r"""
 const pw = require('playwright'); (async () => { const b = await pw.chromium.launch();
   const p = await b.newPage({ viewport: { width: 700, height: 900 } });
   await p.goto('file://' + process.argv[1], { waitUntil: 'load' });
   await p.screenshot({ path: process.argv[2], fullPage: true }); await b.close(); })();"""
-    subprocess.run(["node", "-e", script, str(work / "preview.html"), str(OUT / "preview.png")], check=True)
+    for key, b in BUILDINGS.items():
+        src = Image.open(ROOT / b["photo"]).convert("RGB")
+        w, h = src.size
+        top, ratio = b["crop"]
+        src.crop((0, top, w, top + round(w * ratio))).save(site / b["hero"], quality=88, subsampling=0, optimize=True)
+        slug = key.replace("-avenue", "").replace("-street", "")
+        (OUT / f"welcome-email-{slug}.html").write_text(email_html(key=key))                 # to read, with the fill-ins shaded
+        rm = email_html(key=key, tokens=True)                                                # for Rent Manager: tokens to replace
+        (OUT / f"welcome-email-{slug}-rent-manager.html").write_text(rm)
+        (OUT / f"welcome-email-{slug}-rent-manager-body.html").write_text(rm[rm.index("<body"):].split(">", 1)[1].rsplit("</body>", 1)[0].strip())
+        (work / f"preview-{slug}.html").write_text(email_html(site.as_uri(), key))
+        subprocess.run(["node", "-e", script, str(work / f"preview-{slug}.html"), str(OUT / f"preview-{slug}.png")], check=True)
     shutil.rmtree(work)
     print(f"wrote {OUT}")
 
