@@ -1,9 +1,8 @@
 {
- "_about": "Commercial spaces for lease, for /commercial/ (scripts/build.py). 'property' is the building's slug in properties.json; 'photos' is a folder of source/photos/ (run scripts/photos.py after adding photos). Leave a fact out rather than guess it: the page asks people to call for whatever is not here. Set 'available' to false to take a space off the site.",
+ "_about": "How /commercial/ tells each commercial space (scripts/build.py). Which spaces are open, and their rent, come from the lease worksheet (a unit marked Commercial and VACANT; data/properties.json 'commercial'): an entry here only describes one, matched by 'property' (the building's slug) and 'unit' (its number on the worksheet). 'photos' is a folder of source/photos/ (run scripts/photos.py after adding photos); 'around' is the second list. Leave a fact out rather than guess it. A space the worksheet does not list is not shown, whatever is here.",
  "spaces": [
   {
    "slug": "301-central-avenue-storefront",
-   "available": true,
    "posted": "2026-11-20",
    "property": "301-central-avenue",
    "photos": "301-central-commercial",
@@ -24,6 +23,11 @@
     "Office",
     "Studio or gallery",
     "Showroom"
+   ],
+   "unit": "14",
+   "around": [
+    "301 Central Avenue is our own building, so you deal with the owners directly",
+    "Downtown Rochester, with Central Avenue traffic passing the windows"
    ]
   }
  ]

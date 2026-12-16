@@ -568,7 +568,7 @@ def og_jobs():
     if COMMERCIAL:   # the card a shared Commercial link shows
         c = COMMERCIAL[0]
         b = next(p for p in PROPS if p["slug"] == c["property"])
-        jobs.append({"name": "commercial", "photo": best(c["photos"], PHOTOS[c["photos"]][0]["id"]), "kicker": f"Commercial · {b['city']}, New York",
+        jobs.append({"name": "commercial", "photo": best(c["photos"], cx_pics(c)[0]["id"]), "kicker": f"Commercial · {b['city']}, New York",
                      "title": f"Space for <em>business.</em>", "sub": f"{esc(c['title'])} · {esc(b['name'])}", "tag": "For lease"})
     if JOBS:   # the card a shared Careers link shows
         j = JOBS[0]
@@ -1780,7 +1780,7 @@ def property_page(p):
     </div>
   </div>
 </section>
-{commercial_block("building") if any(c["property"] == p["slug"] for c in COMMERCIAL) else ""}
+{commercial_block("building", p["slug"])}
 <section class="section">
   <div class="wrap">
     <div class="section-head"><div><p class="label" data-reveal>Keep looking</p><h2 data-reveal class="i1">More <em>nearby.</em></h2></div>
@@ -1961,7 +1961,47 @@ def about():
 
 
 # Open jobs (data/jobs.json): each a section of /careers/ and a JobPosting for Google's job search.
-COMMERCIAL = [c for c in json.loads((ROOT / "data" / "commercial.json").read_text())["spaces"] if c.get("available")]
+# Commercial space for /commercial/: what the lease worksheet marks vacant (each building's "commercial", written
+# by scripts/availability.mjs, with its rent), told the way data/commercial.json describes it where it has an
+# entry for that building and unit (photos, features, words). A space the worksheet no longer lists leaves the
+# page by itself; one with no entry gets a plain listing from its building's facts and photos.
+def _commercial():
+    curated = json.loads((ROOT / "data" / "commercial.json").read_text())["spaces"]
+    out = []
+    for p in PROPS:
+        for c in p.get("commercial") or []:
+            unit = str(c["unit"])
+            mine = next((x for x in curated if x["property"] == p["slug"] and str(x.get("unit")) == unit), None)
+            if mine:
+                out.append({**mine, **{k: c[k] for k in ("rent", "plus", "sqft") if c.get(k)}, "unit": unit})
+                continue
+            out.append({"slug": f"{p['slug']}-commercial-{unit.lower()}", "property": p["slug"], "unit": unit,
+                        "photos": p["slug"],   # the building from outside only: its apartments are not the space
+                        "photo_ids": [ph["id"] for ph in PHOTOS[p["slug"]] if not ph["thumb"]
+                                      and re.search(r"exterior|facade|aerial|entrance|street", ph["id"])][:2] or [p["cover"]],
+                        "title": "Commercial space", "where": f"Unit {unit}",
+                        "summary": (f"{c['sqft']:,} square feet" if c.get("sqft") else "Commercial space")
+                                   + f" at {p['name']}, in {p['area']}. Ask us for photos, the floor plan and a viewing.",
+                        "features": [], "uses": [], "posted": DATA.get("units_as_of") or dt.date.today().isoformat(),
+                        **{k: c[k] for k in ("rent", "plus", "sqft") if c.get(k)}})
+    return out
+
+
+def cx_pics(c):
+    """A space's photos: the ones it names, else its whole photo folder."""
+    if c.get("photo_ids"):
+        return [photo(c["photos"], i) for i in c["photo_ids"]]
+    return [ph for ph in PHOTOS[c["photos"]] if not ph["thumb"]]
+
+
+def cx_terms(c):
+    """'1,915 sq ft · $2,550/mo + taxes', or the call-us line when the worksheet has no rent."""
+    bits = ([f"{c['sqft']:,} sq ft"] if c.get("sqft") else []) + \
+           ([f"{money(c['rent'])}/mo" + (f" + {esc(c['plus'])}" if c.get("plus") else "")] if c.get("rent") else [])
+    return " · ".join(bits) if bits else "Call us for the floor plan and terms"
+
+
+COMMERCIAL = _commercial()
 JOBS = [j for j in json.loads((ROOT / "data" / "jobs.json").read_text())["jobs"]
         if dt.date.fromisoformat(j["until"]) >= dt.date.today()]
 
@@ -2036,18 +2076,20 @@ def careers():
                 og=og_for("careers", f"Now hiring at {NAME}" if n else f"Careers at {NAME}"))
 
 
-def commercial_block(where="properties"):
+def commercial_block(where="properties", slug=None):
     """A band that points to /commercial/ while a space is open: on the Properties page,
-    and on the page of the building the space is in."""
-    if not COMMERCIAL:
+    and on the page of the building the space is in (slug)."""
+    mine = [c for c in COMMERCIAL if slug is None or c["property"] == slug]
+    if not mine:
         return ""
-    c = COMMERCIAL[0]
+    c = mine[0]
     b = next(p for p in PROPS if p["slug"] == c["property"])
-    head = (f"Also at {esc(b['name'])}: <em>a storefront.</em>" if where == "building"
+    head = (f"Also at {esc(b['name'])}: <em>space for business.</em>" if where == "building"
             else "Space for <em>business</em>, too.")
-    lead = (f"A {esc(c['title'].lower())} below the apartments, facing Central Avenue: its own entrance, big windows and an open floor." if where == "building"
-            else f"{esc(c['title'])} at {esc(b['name'])}, {esc(b['city'])}. {esc(c['where'])}.")
-    ph = PHOTOS[c["photos"]][0]
+    lead = (f"A {esc(c['title'].lower())} below the apartments. {esc(c['where'])}. {cx_terms(c)}." if where == "building"
+            else f"{esc(c['title'])} at {esc(b['name'])}, {esc(b['city'])}. {esc(c['where'])}. {cx_terms(c)}."
+            + (f" {len(COMMERCIAL) - 1} more space{'s' if len(COMMERCIAL) > 2 else ''} on the page." if len(COMMERCIAL) > 1 else ""))
+    ph = cx_pics(c)[0]
     return f"""<section class="section section--tight">
   <div class="wrap">
     <a class="cx-band" href="/commercial/#{c['slug']}" data-reveal>
@@ -2063,14 +2105,16 @@ def commercial():
     posts, graph, gallery = "", [], []
     for c in COMMERCIAL:
         b = next(p for p in PROPS if p["slug"] == c["property"])
-        pics = [ph for ph in PHOTOS[c["photos"]] if not ph["thumb"]]
+        pics = cx_pics(c)
         first = len(gallery)
         gallery += [lb_photo(c["photos"], ph) for ph in pics]
         tiles = "".join(
             f'<button type="button" data-index="{first + i}" aria-label="Open photo {i + 1} of {len(pics)}: {esc(ph["alt"])}" class="cx-pic{" cx-pic--main" if i == 0 else ""}" data-reveal="clip">'
             f'{img(c["photos"], ph["id"], "(max-width: 860px) 100vw, 60vw" if i == 0 else "(max-width: 860px) 100vw, 40vw", alt="", fit=1600 if i == 0 else 960)}</button>'
             for i, ph in enumerate(pics))
-        feats = "".join(f"<li>{esc(x)}</li>" for x in c["features"])
+        feats = "".join(f"<li>{esc(x)}</li>" for x in c["features"]) or \
+            f"<li>{esc(c['where'])} at {esc(b['name'])}</li><li>Photos, the floor plan and a viewing on request</li>"
+        around = c.get("around") or [f"{b['name']} is our own building, so you deal with the owners directly", f"{b['area']}"]
         uses = "".join(f"<span>{esc(u)}</span>" for u in c.get("uses", []))
         posts += f"""<section class="section cx" id="{c['slug']}">
   <div class="wrap">
@@ -2078,22 +2122,21 @@ def commercial():
     <div class="job-head">
       <div>
         <p class="label" data-reveal>For lease · {esc(b['area'])}</p>
-        <h2 data-reveal class="i1">{esc(c['title'])}, <em>{esc(b['name'])}.</em></h2>
+        <h2 data-reveal class="i1">{esc(c['title'])}{'' if c.get('features') else ' ' + esc(c['unit'])}, <em>{esc(b['name'])}.</em></h2>
         <p class="lead" data-reveal>{esc(c['summary'])}</p>
         {f'<p class="cx-uses" data-reveal>{uses}</p>' if uses else ''}
       </div>
       <dl class="job-facts" data-reveal>
         <div><dt>Address</dt><dd>{esc(full_addr(b))}</dd></div>
         <div><dt>Where</dt><dd>{esc(c['where'])}</dd></div>
-        <div><dt>Size and rent</dt><dd>Call us for the floor plan and terms</dd></div>
+        <div><dt>Size and rent</dt><dd>{cx_terms(c)}</dd></div>
         <div><dt>Viewings</dt><dd>By appointment: <a href="tel:{PHONE_TEL}">{PHONE}</a></dd></div>
       </dl>
     </div>
     <div class="job-cols">
       <div data-reveal><h3>The space</h3><ul class="job-list">{feats}</ul></div>
       <div data-reveal class="i1"><h3>Upstairs and around</h3><ul class="job-list">
-        <li>{esc(b['name'])} is our own building, so you deal with the owners directly</li>
-        <li>{esc(b['area'])}, with Central Avenue traffic passing the windows</li>
+        {"".join(f"<li>{esc(x)}</li>" for x in around)}
         <li>Apartments above: <a href="{prop_url(b)}">see {esc(b['name'])}</a></li>
       </ul></div>
     </div>
@@ -2103,6 +2146,8 @@ def commercial():
         graph.append({"@type": "RealEstateListing", "@id": f"{SITE}/commercial/#{c['slug']}", "name": f"{c['title']}, {b['name']}",
                       "url": f"{SITE}/commercial/#{c['slug']}", "datePosted": c["posted"], "description": c["summary"],
                       "image": [SITE + src(c["photos"], ph, ph["widths"][-1]) for ph in pics],
+                      **({"priceSpecification": {"@type": "UnitPriceSpecification", "price": c["rent"], "priceCurrency": "USD",
+                                                 "unitText": "MONTH"}} if c.get("rent") else {}),
                       "offers": {"@type": "Offer", "businessFunction": "http://purl.org/goodrelations/v1#LeaseOut",
                                  "availability": "https://schema.org/InStock", "seller": {"@id": f"{SITE}/#organization"}},
                       "about": {"@type": "Place", "name": f"{b['name']}, ground floor",
@@ -2692,7 +2737,7 @@ def main():
             ("/properties/", [])] + [(city_url(k), []) for k in REGIONS] + [(search_url(k, s[0]), []) for k in REGIONS for s in SEARCHES.get(k, [])]
     for p in PROPS:
         urls.append((prop_url(p), [(src(p["slug"], ph, ph["widths"][-1]), ph["alt"]) for ph in gallery_photos(p["slug"])]))
-    urls += [("/about-us/", []), ("/faqs/", []), ("/contact-us/", []), ("/careers/", []), ("/employers/", []), ("/commercial/", [(src(c["photos"], ph, ph["widths"][-1]), ph["alt"]) for c in COMMERCIAL for ph in PHOTOS[c["photos"]]]), ("/privacy/", [])]
+    urls += [("/about-us/", []), ("/faqs/", []), ("/contact-us/", []), ("/careers/", []), ("/employers/", []), ("/commercial/", [(src(c["photos"], ph, ph["widths"][-1]), ph["alt"]) for c in COMMERCIAL for ph in cx_pics(c)]), ("/privacy/", [])]
     if PROMO_ON:
         urls += [("/deals/", [])]
     write("sitemap.xml", sitemap(urls))
