@@ -303,6 +303,18 @@
     {
      "type": "query",
      "key": "uid",
+     "value": "48"
+    }
+   ],
+   "destination": "/properties/145-south-fitzhugh-street/#units",
+   "permanent": true
+  },
+  {
+   "source": "/unit-detail/",
+   "has": [
+    {
+     "type": "query",
+     "key": "uid",
      "value": "49"
     }
    ],
@@ -351,19 +363,7 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "80"
-    }
-   ],
-   "destination": "/properties/water-street/#units",
-   "permanent": true
-  },
-  {
-   "source": "/unit-detail/",
-   "has": [
-    {
-     "type": "query",
-     "key": "uid",
-     "value": "88"
+     "value": "111"
     }
    ],
    "destination": "/properties/water-street/#units",
@@ -391,18 +391,6 @@
     }
    ],
    "destination": "/properties/biltmore/#units",
-   "permanent": true
-  },
-  {
-   "source": "/unit-detail/",
-   "has": [
-    {
-     "type": "query",
-     "key": "uid",
-     "value": "167"
-    }
-   ],
-   "destination": "/properties/181-st-paul-street/#units",
    "permanent": true
   },
   {
@@ -439,18 +427,6 @@
     }
    ],
    "destination": "/properties/121-park-drive/#units",
-   "permanent": true
-  },
-  {
-   "source": "/unit-detail/",
-   "has": [
-    {
-     "type": "query",
-     "key": "uid",
-     "value": "152"
-    }
-   ],
-   "destination": "/properties/379-south-main-street/#units",
    "permanent": true
   },
   {
