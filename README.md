@@ -785,6 +785,10 @@ the file: a standalone Apps Script project with `tools/pay-log/timecards.appsscr
 deployed as a web app (execute as me, access anyone; a token keeps everyone else out), then its address and
 token pasted into the app under Integrations → Google timecards, where each person is linked to their pay log.
 
+**Ownership.** Evolution24 Field and `tools/pay-log/Timecards.gs` are part of Round24, proprietary
+software of Gianni Arone and Declan Mulligan (Caliper.Solutions / Round24.app). Evolution24
+Properties uses them at no charge under a white-label license and does not own them.
+
 ```
 node scripts/test-timecards.cjs                   # the script against a pay log from make.py (Python with openpyxl)
 ```

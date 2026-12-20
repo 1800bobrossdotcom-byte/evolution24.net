@@ -1,6 +1,11 @@
 /**
  * Evolution24 timecards: hours from the field app's timer, written into each person's pay log.
  *
+ * Ownership: this script is part of Evolution24 Field, a white-label edition of Round24, which is
+ * proprietary software of Gianni Arone and Declan Mulligan (Caliper.Solutions / Round24.app). It is
+ * licensed to Evolution24 Properties at no charge under a white-label license; Evolution24
+ * Properties does not own it. (c) 2026 Caliper.Solutions. All rights reserved.
+ *
  * When someone stops a timer in the Evolution24 Field app (Round24), or a timesheet entry is added,
  * changed or deleted, the app sends that person's whole day here: the hours at each property. This
  * script writes them into that day's row of their pay log (the Google Sheet tools/pay-log/make.py
