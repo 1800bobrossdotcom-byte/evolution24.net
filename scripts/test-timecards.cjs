@@ -348,6 +348,7 @@ check('read: the hours people typed, never the app\'s own slots or Work done', (
   assert.strictEqual(dana.writes, before);                                       // reading writes nothing
   const [log, outside] = r.logs;
   assert.strictEqual(log.person, 'Dana Example');
+  assert.strictEqual(log.rate, 25);                                              // B6, the rate of pay
   assert.strictEqual(log.first, '2026-11-28');
   assert.deepStrictEqual(log.days, [
     { date: '2026-12-08', lines: [{ property: 'Water Street', hours: 3 }, { property: 'Evolution24 Admin', hours: 1.5 }], note: 'Boiler' },

@@ -356,7 +356,7 @@ function planDay_(values, notes, lines, names, opts) {
 
 /* ---- reading the typed hours -------------------------------------------------------------- */
 
-/** Each pay log's typed hours between from and to (inclusive): [{ fileId, person, days, first, last }]. */
+/** Each pay log's typed hours between from and to (inclusive): [{ fileId, person, rate, days, first, last }]. */
 function readLogs_(fileIds, from, to) {
   const allowed = {};
   const okDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -368,8 +368,10 @@ function readLogs_(fileIds, from, to) {
       if (!sheet) return { fileId, error: `The pay log has no "${LOG_TAB}" tab.` };
       const tz = ss.getSpreadsheetTimeZone();
       const person = text_(sheet.getRange('B5').getValue());
+      const rateCell = sheet.getRange('B6').getValue();
+      const rate = typeof rateCell === 'number' && rateCell > 0 ? rateCell : null;   // the rate of pay at the top
       const last = sheet.getLastRow();
-      if (last < FIRST_ROW) return { fileId, person, days: [], error: 'The pay log has no days on it.' };
+      if (last < FIRST_ROW) return { fileId, person, rate, days: [], error: 'The pay log has no days on it.' };
       const range = sheet.getRange(FIRST_ROW, 1, last - FIRST_ROW + 1, WORK_DONE_COL);
       const values = range.getValues();
       const notes = range.getNotes();
@@ -384,8 +386,8 @@ function readLogs_(fileIds, from, to) {
         const day = readDay_(row.slice(1, 1 + 2 * SLOTS), notes[i].slice(1, 1 + 2 * SLOTS), row[WORK_DONE_COL - 1], notes[i][WORK_DONE_COL - 1]);
         if (day.lines.length) days.push({ date, lines: day.lines, note: day.note });
       });
-      if (!first) return { fileId, person, days: [], error: 'No dates in column A from row ' + FIRST_ROW + ': is this laid out like the pay-log template?' };
-      return { fileId, person, days, first, last: end };
+      if (!first) return { fileId, person, rate, days: [], error: 'No dates in column A from row ' + FIRST_ROW + ': is this laid out like the pay-log template?' };
+      return { fileId, person, rate, days, first, last: end };
     } catch (err) {
       return { fileId, error: String((err && err.message) || err).slice(0, 300) };
     }
