@@ -61,7 +61,11 @@ const LIST_TAB = 'Monthly summary';
 const LIST_RANGE = 'A9:A28';   // the property list (make.py: SLOTS = 20 rows from A9)
 const FIRST_ROW = 11;          // the first row of the first week
 const SLOTS = 6;               // property and hours slots in each day's row: B C, D E, … L M
+const DAY_HOURS_COL = 14;      // N: Day hours (a "Week total" row sums its week here)
+const DAY_PAY_COL = 15;        // O: Pay
 const WORK_DONE_COL = 16;      // P: "Work done (optional)"
+const SLOT_PAY_COL = 18;       // R to W, hidden: each slot's pay, as the sheet works it out
+const WEEK_TOTAL = 'Week total';
 const MARK = 'Caliper';        // the note that marks a slot as the app's
 const OLD_MARKS = ['Round24'];  // what it was called before: still the app's
 const NO_PROPERTY = 'Evolution24 Admin';   // time logged with no property
@@ -356,10 +360,17 @@ function planDay_(values, notes, lines, names, opts) {
 
 /* ---- reading the typed hours -------------------------------------------------------------- */
 
-/** Each pay log's typed hours between from and to (inclusive): [{ fileId, person, rate, days, first, last }]. */
+/**
+ * Each pay log's typed hours between from and to (inclusive), with the sheet's own numbers:
+ * [{ fileId, person, rate, rateUnit, totals: { hours, pay }, days, first, last }]
+ * Each day: { date, lines: [{ property, hours, pay }], note, counted }. `pay` is the pay the sheet
+ * works out for that slot (a weekly rate shared by hours); `counted` is false for a day the sheet's
+ * totals leave out (a row outside every "Week total" sum, as an inserted row can be).
+ */
 function readLogs_(fileIds, from, to) {
   const allowed = {};
   const okDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const num = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 100) / 100 : null);
   return fileIds.map((fileId) => {
     try {
       if (!allowedPayLog_(fileId, allowed)) return { fileId, error: 'That file is not a pay log in the pay-logs folder, or the script cannot open it.' };
@@ -367,14 +378,25 @@ function readLogs_(fileIds, from, to) {
       const sheet = ss.getSheetByName(LOG_TAB);
       if (!sheet) return { fileId, error: `The pay log has no "${LOG_TAB}" tab.` };
       const tz = ss.getSpreadsheetTimeZone();
-      const person = text_(sheet.getRange('B5').getValue());
-      const rateCell = sheet.getRange('B6').getValue();
-      const rate = typeof rateCell === 'number' && rateCell > 0 ? rateCell : null;   // the rate of pay at the top
+      const top = sheet.getRange(5, 1, 5, DAY_PAY_COL).getValues();   // rows 5 to 9
+      const person = text_(top[0][1]);
+      const rate = num(top[1][1]) > 0 ? num(top[1][1]) : null;        // B6: the rate of pay
+      const rateUnit = /week/i.test(text_(top[1][3])) ? 'week' : 'hour';   // D6: per hour / per week
+      const totals = { hours: num(top[4][DAY_HOURS_COL - 1]), pay: num(top[4][DAY_PAY_COL - 1]) };   // row 9
       const last = sheet.getLastRow();
-      if (last < FIRST_ROW) return { fileId, person, rate, days: [], error: 'The pay log has no days on it.' };
-      const range = sheet.getRange(FIRST_ROW, 1, last - FIRST_ROW + 1, WORK_DONE_COL);
+      if (last < FIRST_ROW) return { fileId, person, rate, rateUnit, totals, days: [], error: 'The pay log has no days on it.' };
+      const width = Math.min(sheet.getMaxColumns(), SLOT_PAY_COL + SLOTS - 1);
+      const range = sheet.getRange(FIRST_ROW, 1, last - FIRST_ROW + 1, width);
       const values = range.getValues();
       const notes = range.getNotes();
+      // the rows each "Week total" adds up, from its Day hours formula (=SUM(N13:N19))
+      const sums = sheet.getRange(FIRST_ROW, DAY_HOURS_COL, last - FIRST_ROW + 1, 1).getFormulas();
+      const spans = [];
+      values.forEach((row, i) => {
+        if (text_(row[0]) !== WEEK_TOTAL) return;
+        const m = /^=\s*SUM\(\s*\$?[A-Z]+\$?(\d+)\s*:\s*\$?[A-Z]+\$?(\d+)\s*\)\s*$/i.exec(String(sums[i][0] || ''));
+        if (m) spans.push([Number(m[1]), Number(m[2])]);
+      });
       const days = [];
       let first = '', end = '';
       values.forEach((row, i) => {
@@ -383,11 +405,15 @@ function readLogs_(fileIds, from, to) {
         if (!first) first = date;
         end = date;
         if ((okDate(from) && date < from) || (okDate(to) && date > to)) return;
-        const day = readDay_(row.slice(1, 1 + 2 * SLOTS), notes[i].slice(1, 1 + 2 * SLOTS), row[WORK_DONE_COL - 1], notes[i][WORK_DONE_COL - 1]);
-        if (day.lines.length) days.push({ date, lines: day.lines, note: day.note });
+        const pays = [];
+        for (let k = 0; k < SLOTS; k++) pays.push(row[SLOT_PAY_COL - 1 + k]);
+        const day = readDay_(row.slice(1, 1 + 2 * SLOTS), notes[i].slice(1, 1 + 2 * SLOTS), row[WORK_DONE_COL - 1], notes[i][WORK_DONE_COL - 1], pays);
+        const r = FIRST_ROW + i;
+        const counted = !spans.length || spans.some((s) => r >= s[0] && r <= s[1]);
+        if (day.lines.length) days.push({ date, lines: day.lines, note: day.note, counted });
       });
-      if (!first) return { fileId, person, rate, days: [], error: 'No dates in column A from row ' + FIRST_ROW + ': is this laid out like the pay-log template?' };
-      return { fileId, person, rate, days, first, last: end };
+      if (!first) return { fileId, person, rate, rateUnit, totals, days: [], error: 'No dates in column A from row ' + FIRST_ROW + ': is this laid out like the pay-log template?' };
+      return { fileId, person, rate, rateUnit, totals, days, first, last: end };
     } catch (err) {
       return { fileId, error: String((err && err.message) || err).slice(0, 300) };
     }
@@ -398,18 +424,22 @@ function readLogs_(fileIds, from, to) {
  * One day's typed hours (worked out without the sheet, so it can be tested).
  *   values, notes  the row's B to M: property, hours, property, hours, … and their notes
  *   workDone, workDoneNote  column P and its note
+ *   pays  the sheet's pay for each slot (the hidden columns), when it has worked it out
  * Slots the app wrote (note "Caliper…") are skipped; so is the Work done the app wrote.
  */
-function readDay_(values, notes, workDone, workDoneNote) {
+function readDay_(values, notes, workDone, workDoneNote, pays) {
   const lines = [];
   for (let k = 0; k < SLOTS; k++) {
     if (isOurs_(notes[2 * k])) continue;
     const hours = hoursOf_(values[2 * k + 1]);
     if (!(hours > 0)) continue;
     const property = text_(values[2 * k]) || NO_PROPERTY;
+    const p = pays && typeof pays[k] === 'number' && isFinite(pays[k]) ? Math.round(pays[k] * 100) / 100 : null;
     const same = lines.find((l) => l.property === property);
-    if (same) same.hours = Math.round((same.hours + hours) * 100) / 100;
-    else lines.push({ property, hours });
+    if (same) {
+      same.hours = Math.round((same.hours + hours) * 100) / 100;
+      same.pay = same.pay === null || p === null ? null : Math.round((same.pay + p) * 100) / 100;
+    } else lines.push({ property, hours, pay: p });
   }
   const note = isOurs_(workDoneNote) ? '' : text_(workDone).slice(0, 500);
   return { lines, note };

@@ -33,7 +33,7 @@ wb = load_workbook(p)
 def plain(v):
     if isinstance(v, (dt.datetime, dt.date)): return {'date': v.strftime('%Y-%m-%d')}
     return v
-log = [[plain(c.value) for c in row] for row in wb[make.LOG].iter_rows(min_row=1, max_col=16)]
+log = [[plain(c.value) for c in row] for row in wb[make.LOG].iter_rows(min_row=1, max_col=23)]
 names = [wb[make.MONTH][f'A{r}'].value for r in range(9, 29)]
 json.dump({'rows': log, 'names': names}, open(${JSON.stringify(dump)}, 'w'))
 `], { stdio: 'inherit' });
@@ -73,6 +73,7 @@ class Sheet {
       };
       const api = strict({
         getValue: () => sheet.peek(r, c),
+        getFormulas: () => grid((i, j) => { const v = sheet.peek(i, j); return typeof v === 'string' && v.startsWith('=') ? v : ''; }),
         getValues: () => grid((i, j) => sheet.peek(i, j)),
         getNote: () => sheet.note(r, c),
         getNotes: () => grid((i, j) => sheet.note(i, j)),
@@ -95,6 +96,7 @@ class Sheet {
     return strict({
       getName: () => sheet.name,
       getRange: (...a) => (typeof a[0] === 'string' ? a1(a[0]) : range(...a)),
+      getMaxColumns: () => sheet.maxCols,
       getLastRow: () => Math.max(0, ...[...sheet.cells].filter(([, v]) => v.value !== '').map(([k]) => Number(k.split(',')[0]))),
     }, 'Sheet');
   }
@@ -349,20 +351,36 @@ check('read: the hours people typed, never the app\'s own slots or Work done', (
   const [log, outside] = r.logs;
   assert.strictEqual(log.person, 'Dana Example');
   assert.strictEqual(log.rate, 25);                                              // B6, the rate of pay
+  assert.strictEqual(log.rateUnit, 'hour');
   assert.strictEqual(log.first, '2026-11-28');
   assert.deepStrictEqual(log.days, [
-    { date: '2026-12-08', lines: [{ property: 'Water Street', hours: 3 }, { property: 'Evolution24 Admin', hours: 1.5 }], note: 'Boiler' },
-    { date: '2026-12-09', lines: [{ property: 'The Biltmore', hours: 3.5 }], note: '' },
+    { date: '2026-12-08', lines: [{ property: 'Water Street', hours: 3, pay: null }, { property: 'Evolution24 Admin', hours: 1.5, pay: null }], note: 'Boiler', counted: true },
+    { date: '2026-12-09', lines: [{ property: 'The Biltmore', hours: 3.5, pay: null }], note: '', counted: true },
   ]);
   assert.match(outside.error, /not a pay log in the pay-logs folder/);
 });
 
 check('read: the dates asked for only; the app\'s Work done is not read back', () => {
   const r = W.post({ token: W.token, action: 'read', fileIds: ['dana-log'], from: '2026-12-03', to: '2026-12-03' });
-  assert.deepStrictEqual(r.logs[0].days, [{ date: '2026-12-03', lines: [{ property: '301 Central Avenue', hours: 4 }], note: '' }]);
-  const d = W.sandbox.readDay_(['Water Street', 2, '', '', '', '', '', '', '', '', '', ''], ['', '', '', '', '', '', '', '', '', '', '', ''], 'Fixed it', 'Caliper: from the app');
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(d)), { lines: [{ property: 'Water Street', hours: 2 }], note: '' });
+  assert.deepStrictEqual(r.logs[0].days, [{ date: '2026-12-03', lines: [{ property: '301 Central Avenue', hours: 4, pay: null }], note: '', counted: true }]);
+  const d = W.sandbox.readDay_(['Water Street', 2, '', '', '', '', '', '', '', '', '', ''], ['', '', '', '', '', '', '', '', '', '', '', ''], 'Fixed it', 'Caliper: from the app', [76.9, '', '', '', '', '']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(d)), { lines: [{ property: 'Water Street', hours: 2, pay: 76.9 }], note: '' });
   assert.match(W.post({ token: W.token, action: 'read', fileIds: Array(21).fill('x') }).error, /At most 20/);
+});
+
+check('read: the sheet\'s own pay for each slot, and a day its totals leave out', () => {
+  const r0 = rowOf('2026-12-10');
+  dana.cell(r0, 2).value = 'Water Street'; dana.cell(r0, 3).value = 4; dana.cell(r0, 18).value = 92.31;   // slot pay, worked out by the sheet
+  // the week's "Week total" sums one row short of Thursday (as a row inserted above it would leave it)
+  let t = r0; while (dana.peek(t, 1) !== 'Week total') t++;
+  const was = dana.peek(t, 14);
+  const m = /^=SUM\(N(\d+):N(\d+)\)$/.exec(was);
+  assert.ok(m, `week total formula ${was}`);
+  dana.cell(t, 14).value = `=SUM(N${m[1]}:N${r0 - 1})`;
+  const r = W.post({ token: W.token, action: 'read', fileIds: ['dana-log'], from: '2026-12-10', to: '2026-12-10' });
+  assert.deepStrictEqual(r.logs[0].days, [{ date: '2026-12-10', lines: [{ property: 'Water Street', hours: 4, pay: 92.31 }], note: '', counted: false }]);
+  dana.cell(t, 14).value = was;
+  assert.strictEqual(W.post({ token: W.token, action: 'read', fileIds: ['dana-log'], from: '2026-12-10', to: '2026-12-10' }).logs[0].days[0].counted, true);
 });
 
 console.log(`${passed} checks passed`);
