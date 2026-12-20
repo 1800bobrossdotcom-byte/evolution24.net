@@ -28,6 +28,10 @@
  *  - If all six slots of the day are already taken, the hours that do not fit are not written, and
  *    the app shows that on the person's timesheet.
  *
+ * It also reads: the hours people type into their pay logs go back to the app's timesheet. Only
+ * typed slots are read, never the app's own (the ones with the "Caliper" note), so no hour is
+ * counted twice, and the app never writes what it read back into the sheet.
+ *
  * ONE-TIME SETUP (about ten minutes, by someone who can edit every pay log):
  *   1. Go to script.google.com and press New project. Name it "Evolution24 timecards". Delete the
  *      sample code, paste this whole file in, and Save.
@@ -62,12 +66,14 @@ const MARK = 'Caliper';        // the note that marks a slot as the app's
 const OLD_MARKS = ['Round24'];  // what it was called before: still the app's
 const NO_PROPERTY = 'Evolution24 Admin';   // time logged with no property
 const MAX_DAYS = 60;           // per request
+const MAX_READ = 20;           // pay logs per read
 
 const json_ = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 
 /**
  * The app's request: POST {"token": "…", "action": "list"} or
- * {"token": "…", "action": "push", "days": [{"fileId", "date": "YYYY-MM-DD", "lines": [{"property", "hours", "note"}]}]}.
+ * {"token": "…", "action": "push", "days": [{"fileId", "date": "YYYY-MM-DD", "lines": [{"property", "hours", "note"}]}]} or
+ * {"token": "…", "action": "read", "fileIds": ["…"], "from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}.
  */
 function doPost(e) {
   let body;
@@ -75,6 +81,11 @@ function doPost(e) {
   if (!sameToken_(body.token)) return json_({ error: 'Wrong token.' });
   if (!folderId_()) return json_({ error: 'PAY_LOGS_FOLDER is not set in the script.' });
   if (body.action === 'list') return json_({ ok: true, payLogs: listPayLogs_() });
+  if (body.action === 'read') {
+    const ids = Array.isArray(body.fileIds) ? body.fileIds.map(String) : [];
+    if (ids.length > MAX_READ) return json_({ error: `At most ${MAX_READ} pay logs at a time.` });
+    return json_({ ok: true, logs: readLogs_(ids, String(body.from || ''), String(body.to || '')) });
+  }
   if (body.action !== 'push') return json_({ error: 'Unknown action.' });
   const days = Array.isArray(body.days) ? body.days : [];
   if (days.length > MAX_DAYS) return json_({ error: `At most ${MAX_DAYS} days at a time.` });
@@ -341,6 +352,79 @@ function planDay_(values, notes, lines, names, opts) {
     else if (!notesText && cellIsOurs) workDone = { value: '', note: '' };
   }
   return { writes, unplaced, unlisted, hours: Math.round(hours * 100) / 100, workDone };
+}
+
+/* ---- reading the typed hours -------------------------------------------------------------- */
+
+/** Each pay log's typed hours between from and to (inclusive): [{ fileId, person, days, first, last }]. */
+function readLogs_(fileIds, from, to) {
+  const allowed = {};
+  const okDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  return fileIds.map((fileId) => {
+    try {
+      if (!allowedPayLog_(fileId, allowed)) return { fileId, error: 'That file is not a pay log in the pay-logs folder, or the script cannot open it.' };
+      const ss = SpreadsheetApp.openById(fileId);
+      const sheet = ss.getSheetByName(LOG_TAB);
+      if (!sheet) return { fileId, error: `The pay log has no "${LOG_TAB}" tab.` };
+      const tz = ss.getSpreadsheetTimeZone();
+      const person = text_(sheet.getRange('B5').getValue());
+      const last = sheet.getLastRow();
+      if (last < FIRST_ROW) return { fileId, person, days: [], error: 'The pay log has no days on it.' };
+      const range = sheet.getRange(FIRST_ROW, 1, last - FIRST_ROW + 1, WORK_DONE_COL);
+      const values = range.getValues();
+      const notes = range.getNotes();
+      const days = [];
+      let first = '', end = '';
+      values.forEach((row, i) => {
+        if (!isDate_(row[0])) return;
+        const date = Utilities.formatDate(row[0], tz, 'yyyy-MM-dd');
+        if (!first) first = date;
+        end = date;
+        if ((okDate(from) && date < from) || (okDate(to) && date > to)) return;
+        const day = readDay_(row.slice(1, 1 + 2 * SLOTS), notes[i].slice(1, 1 + 2 * SLOTS), row[WORK_DONE_COL - 1], notes[i][WORK_DONE_COL - 1]);
+        if (day.lines.length) days.push({ date, lines: day.lines, note: day.note });
+      });
+      if (!first) return { fileId, person, days: [], error: 'No dates in column A from row ' + FIRST_ROW + ': is this laid out like the pay-log template?' };
+      return { fileId, person, days, first, last: end };
+    } catch (err) {
+      return { fileId, error: String((err && err.message) || err).slice(0, 300) };
+    }
+  });
+}
+
+/**
+ * One day's typed hours (worked out without the sheet, so it can be tested).
+ *   values, notes  the row's B to M: property, hours, property, hours, … and their notes
+ *   workDone, workDoneNote  column P and its note
+ * Slots the app wrote (note "Caliper…") are skipped; so is the Work done the app wrote.
+ */
+function readDay_(values, notes, workDone, workDoneNote) {
+  const lines = [];
+  for (let k = 0; k < SLOTS; k++) {
+    if (isOurs_(notes[2 * k])) continue;
+    const hours = hoursOf_(values[2 * k + 1]);
+    if (!(hours > 0)) continue;
+    const property = text_(values[2 * k]) || NO_PROPERTY;
+    const same = lines.find((l) => l.property === property);
+    if (same) same.hours = Math.round((same.hours + hours) * 100) / 100;
+    else lines.push({ property, hours });
+  }
+  const note = isOurs_(workDoneNote) ? '' : text_(workDone).slice(0, 500);
+  return { lines, note };
+}
+
+/** Hours as typed: 7.5, "7.5", "7:30", or a time-of-day cell (7:30 as a duration). */
+function hoursOf_(v) {
+  if (typeof v === 'number') return isFinite(v) ? Math.round(v * 100) / 100 : 0;
+  if (isDate_(v)) {
+    if (v.getFullYear() > 1900) return 0;   // a real date, not a duration
+    return Math.round((v.getHours() + v.getMinutes() / 60) * 100) / 100;
+  }
+  const s = text_(v).replace(',', '.');
+  const hm = /^(\d{1,2}):(\d{2})$/.exec(s);
+  if (hm) return Math.round((Number(hm[1]) + Number(hm[2]) / 60) * 100) / 100;
+  const n = Number(s.replace(/\s*h(ou)?rs?$/i, ''));
+  return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
 }
 
 /* ---- property names ------------------------------------------------------------------------ */

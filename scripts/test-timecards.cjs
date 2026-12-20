@@ -332,4 +332,36 @@ check('property names: the pay log\'s own when one fits for sure, none when two 
   assert.strictEqual(m('Some Other Place'), '');
 });
 
+check('read: the hours people typed, never the app\'s own slots or Work done', () => {
+  const r0 = rowOf('2026-12-08');
+  dana.cell(r0, 2).value = 'Water Street'; dana.cell(r0, 3).value = 3;          // typed
+  dana.cell(r0, 4).value = '';             dana.cell(r0, 5).value = '1:30';     // typed, no property, h:mm
+  dana.cell(r0, 16).value = 'Boiler';                                           // typed Work done
+  push([{ fileId: 'dana-log', date: '2026-12-08', lines: [{ property: '301 Central Ave', hours: 2, note: 'Faucet' }] }]);
+  const r1 = rowOf('2026-12-09');
+  dana.cell(r1, 2).value = 'The Biltmore'; dana.cell(r1, 3).value = '2.5';
+  dana.cell(r1, 4).value = 'The Biltmore'; dana.cell(r1, 5).value = 1;          // the same property twice adds up
+  dana.cell(r1, 6).value = 'Water Street'; dana.cell(r1, 7).value = 'n/a';      // not hours
+  const before = dana.writes;
+  const r = W.post({ token: W.token, action: 'read', fileIds: ['dana-log', 'outside'], from: '2026-12-08', to: '2026-12-09' });
+  assert.ok(r.ok);
+  assert.strictEqual(dana.writes, before);                                       // reading writes nothing
+  const [log, outside] = r.logs;
+  assert.strictEqual(log.person, 'Dana Example');
+  assert.strictEqual(log.first, '2026-11-28');
+  assert.deepStrictEqual(log.days, [
+    { date: '2026-12-08', lines: [{ property: 'Water Street', hours: 3 }, { property: 'Evolution24 Admin', hours: 1.5 }], note: 'Boiler' },
+    { date: '2026-12-09', lines: [{ property: 'The Biltmore', hours: 3.5 }], note: '' },
+  ]);
+  assert.match(outside.error, /not a pay log in the pay-logs folder/);
+});
+
+check('read: the dates asked for only; the app\'s Work done is not read back', () => {
+  const r = W.post({ token: W.token, action: 'read', fileIds: ['dana-log'], from: '2026-12-03', to: '2026-12-03' });
+  assert.deepStrictEqual(r.logs[0].days, [{ date: '2026-12-03', lines: [{ property: '301 Central Avenue', hours: 4 }], note: '' }]);
+  const d = W.sandbox.readDay_(['Water Street', 2, '', '', '', '', '', '', '', '', '', ''], ['', '', '', '', '', '', '', '', '', '', '', ''], 'Fixed it', 'Caliper: from the app');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(d)), { lines: [{ property: 'Water Street', hours: 2 }], note: '' });
+  assert.match(W.post({ token: W.token, action: 'read', fileIds: Array(21).fill('x') }).error, /At most 20/);
+});
+
 console.log(`${passed} checks passed`);

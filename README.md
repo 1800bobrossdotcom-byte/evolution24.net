@@ -784,6 +784,8 @@ named "Pay Log" (not the template) in the pay-logs folder set at the top of the 
 the file: a standalone Apps Script project with `tools/pay-log/timecards.appsscript.json` as its manifest,
 deployed as a web app (execute as me, access anyone; a token keeps everyone else out), then its address and
 token pasted into the app under Integrations → Google timecards, where each person is linked to their pay log.
+It also reads: the hours people type into their pay logs go back to the app's timesheet (only typed slots,
+never the app's own, so nothing counts twice; nothing read is ever written back).
 
 **Ownership.** Evolution24 Field and `tools/pay-log/Timecards.gs` are part of Caliper, proprietary
 software of Gianni Arone and Declan Mulligan (Caliper). Evolution24
