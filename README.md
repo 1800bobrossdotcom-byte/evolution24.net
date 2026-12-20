@@ -773,20 +773,20 @@ node scripts/test-pay-report.cjs                  # the report against real, fil
 PREVIEW=out node scripts/test-pay-report.cjs      # and a picture of each tab (Playwright)
 ```
 
-**Timecards from the field app.** `tools/pay-log/Timecards.gs` lets the Evolution24 Field app (Round24)
+**Timecards from the field app.** `tools/pay-log/Timecards.gs` lets the Evolution24 Field app (Caliper)
 write timer hours into the pay logs. When someone stops a timer, or an entry on their timesheet is added,
 changed or deleted, the app sends their whole day (hours per property) and the script writes it into that
 day's row of their pay log: in the free slots, named as the pay log's property list names them ("301 Central
 Ave" goes in as "301 Central Avenue"; time with no property as Evolution24 Admin). Each slot it writes carries
-a cell note starting "Round24"; it only ever rewrites those, so hours typed by hand are never touched, and
+a cell note starting "Caliper"; it only ever rewrites those, so hours typed by hand are never touched, and
 sending a day again changes nothing. Delete a slot's note to keep it as typed. It writes only to Google Sheets
 named "Pay Log" (not the template) in the pay-logs folder set at the top of the script. Setup is at the top of
 the file: a standalone Apps Script project with `tools/pay-log/timecards.appsscript.json` as its manifest,
 deployed as a web app (execute as me, access anyone; a token keeps everyone else out), then its address and
 token pasted into the app under Integrations → Google timecards, where each person is linked to their pay log.
 
-**Ownership.** Evolution24 Field and `tools/pay-log/Timecards.gs` are part of Round24, proprietary
-software of Gianni Arone and Declan Mulligan (Caliper.Solutions / Round24.app). Evolution24
+**Ownership.** Evolution24 Field and `tools/pay-log/Timecards.gs` are part of Caliper, proprietary
+software of Gianni Arone and Declan Mulligan (Caliper). Evolution24
 Properties uses them at no charge under a white-label license and does not own them.
 
 ```

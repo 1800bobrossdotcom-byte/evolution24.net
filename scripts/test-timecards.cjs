@@ -232,9 +232,9 @@ check('a day goes into the first free slots, named as the pay log names its prop
   const s = slotsOf(DAY);
   assert.deepStrictEqual(s.slice(0, 4).map((x) => [x[0], x[1]]),
     [['301 Central Avenue', 3.5], ['Evolution24 Admin', 1.25], ['181 St. Paul', 2], ['', '']]);
-  assert.ok(s[0][2].startsWith('Round24') && s[0][2].includes('Unit 4B faucet'));
+  assert.ok(s[0][2].startsWith('Caliper') && s[0][2].includes('Unit 4B faucet'));
   assert.strictEqual(dana.peek(rowOf(DAY), 16), 'Unit 4B faucet · Hall lights');
-  assert.ok(dana.note(rowOf(DAY), 16).startsWith('Round24'));
+  assert.ok(dana.note(rowOf(DAY), 16).startsWith('Caliper'));
 });
 
 check('sending the same day again writes nothing', () => {

@@ -1,19 +1,19 @@
 /**
  * Evolution24 timecards: hours from the field app's timer, written into each person's pay log.
  *
- * Ownership: this script is part of Evolution24 Field, a white-label edition of Round24, which is
- * proprietary software of Gianni Arone and Declan Mulligan (Caliper.Solutions / Round24.app). It is
- * licensed to Evolution24 Properties at no charge under a white-label license; Evolution24
- * Properties does not own it. (c) 2026 Caliper.Solutions. All rights reserved.
+ * Ownership: this script is part of Evolution24 Field, a white-label edition of Caliper, which is
+ * proprietary software of Gianni Arone and Declan Mulligan (Caliper). It is licensed to
+ * Evolution24 Properties at no charge under a white-label license; Evolution24 Properties does not
+ * own it. (c) 2026 Caliper. All rights reserved.
  *
- * When someone stops a timer in the Evolution24 Field app (Round24), or a timesheet entry is added,
+ * When someone stops a timer in the Evolution24 Field app (Caliper), or a timesheet entry is added,
  * changed or deleted, the app sends that person's whole day here: the hours at each property. This
  * script writes them into that day's row of their pay log (the Google Sheet tools/pay-log/make.py
  * lays out): a property and its hours in a free slot, as if they had typed it.
  *
  * What it will and won't touch:
  *  - Only slots it wrote itself. Each one carries a cell note on the property that starts
- *    "Round24". On every send it clears its own slots for that day and writes them again, so a
+ *    "Caliper". On every send it clears its own slots for that day and writes them again, so a
  *    second send of the same day changes nothing, and an edit or a delete in the app is carried over.
  *  - Never a slot someone typed in. Hours typed by hand stay as they are, and the app's hours go in
  *    the slots that are still free. To keep a slot the app wrote as it is, delete its note: from
@@ -41,7 +41,7 @@
  *   5. Deploy → New deployment → gear icon → Web app. Execute as: Me. Who has access: Anyone.
  *      Deploy, and copy the Web app URL. ("Anyone" lets the app reach it; the token keeps everyone
  *      else out. Who can open the pay logs is still their Share setting.)
- *   6. In the app (Round24 or Evolution24 Field): Integrations → Google timecards. Paste the Web app
+ *   6. In the app (Evolution24 Field): Integrations → Google timecards. Paste the Web app
  *      URL and the token, Save, then Find pay logs and choose each person's.
  * The script writes as whoever deployed it, so that account needs Edit access to every pay log.
  *
@@ -58,7 +58,8 @@ const LIST_RANGE = 'A9:A28';   // the property list (make.py: SLOTS = 20 rows fr
 const FIRST_ROW = 11;          // the first row of the first week
 const SLOTS = 6;               // property and hours slots in each day's row: B C, D E, … L M
 const WORK_DONE_COL = 16;      // P: "Work done (optional)"
-const MARK = 'Round24';        // the note that marks a slot as the app's
+const MARK = 'Caliper';        // the note that marks a slot as the app's
+const OLD_MARKS = ['Round24'];  // what it was called before: still the app's
 const NO_PROPERTY = 'Evolution24 Admin';   // time logged with no property
 const MAX_DAYS = 60;           // per request
 
@@ -282,7 +283,7 @@ function planDay_(values, notes, lines, names, opts) {
   const slots = [];
   for (let k = 0; k < SLOTS; k++) {
     const property = values[2 * k], hours = values[2 * k + 1];
-    const ours = String(notes[2 * k] || '').indexOf(MARK) === 0;
+    const ours = isOurs_(notes[2 * k]);
     slots.push({ k, property, hours, ours, free: ours || (text_(property) === '' && text_(hours) === '') });
   }
 
@@ -333,7 +334,7 @@ function planDay_(values, notes, lines, names, opts) {
   // Work done: the app's notes for the day, if the cell is empty or the app's own
   let workDone = null;
   const notesText = merged.map((m) => m.notes.join('; ')).filter(Boolean).join(' · ').slice(0, 500);
-  const cellIsOurs = String(o.workDoneNote || '').indexOf(MARK) === 0;
+  const cellIsOurs = isOurs_(o.workDoneNote);
   const doneNote = `${MARK}: from the field app's timer notes. Delete this note to keep the cell as typed.`;
   if (cellIsOurs || text_(o.workDone) === '') {
     if (notesText && !(cellIsOurs && text_(o.workDone) === notesText)) workDone = { value: notesText, note: doneNote };
@@ -389,6 +390,12 @@ function matchProperty_(raw, names) {
 
 function isDate_(v) {
   return Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime());
+}
+
+/** A note the app wrote: it starts with the app's mark (or the name it had before). */
+function isOurs_(note) {
+  const s = String(note || '');
+  return [MARK].concat(OLD_MARKS).some((m) => s.indexOf(m) === 0);
 }
 
 function text_(v) {
