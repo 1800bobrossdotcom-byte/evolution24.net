@@ -363,9 +363,12 @@ function planDay_(values, notes, lines, names, opts) {
 /**
  * Each pay log's typed hours between from and to (inclusive), with the sheet's own numbers:
  * [{ fileId, person, rate, rateUnit, totals: { hours, pay }, days, first, last }]
- * Each day: { date, lines: [{ property, hours, pay }], note, counted }. `pay` is the pay the sheet
- * works out for that slot (a weekly rate shared by hours); `counted` is false for a day the sheet's
- * totals leave out (a row outside every "Week total" sum, as an inserted row can be).
+ * Each day: { date, lines: [{ property, hours, pay }], note, counted, dayHours, ours }. `pay` is
+ * the pay the sheet works out for that slot (a weekly rate shared by hours); `counted` is false for a
+ * day the sheet's totals leave out (a row outside every "Week total" sum, as an inserted row can be);
+ * `dayHours` is the day's own Day hours cell (null when blank or "–"), and `ours` the hours in slots
+ * the app wrote, so a Day hours cell that disagrees with the day's slots can be pointed out.
+ * weeks: [{ first, last, hours }] each "Week total" row: the dates it adds up and what it says.
  */
 function readLogs_(fileIds, from, to) {
   const allowed = {};
@@ -392,11 +395,14 @@ function readLogs_(fileIds, from, to) {
       // the rows each "Week total" adds up, from its Day hours formula (=SUM(N13:N19))
       const sums = sheet.getRange(FIRST_ROW, DAY_HOURS_COL, last - FIRST_ROW + 1, 1).getFormulas();
       const spans = [];
+      const weekRows = [];   // [row index, span or null]
       values.forEach((row, i) => {
         if (text_(row[0]) !== WEEK_TOTAL) return;
         const m = /^=\s*SUM\(\s*\$?[A-Z]+\$?(\d+)\s*:\s*\$?[A-Z]+\$?(\d+)\s*\)\s*$/i.exec(String(sums[i][0] || ''));
         if (m) spans.push([Number(m[1]), Number(m[2])]);
+        weekRows.push([i, m ? [Number(m[1]), Number(m[2])] : null]);
       });
+      const dateAt = (i) => (i >= 0 && i < values.length && isDate_(values[i][0]) ? Utilities.formatDate(values[i][0], tz, 'yyyy-MM-dd') : '');
       const days = [];
       let first = '', end = '';
       values.forEach((row, i) => {
@@ -410,10 +416,28 @@ function readLogs_(fileIds, from, to) {
         const day = readDay_(row.slice(1, 1 + 2 * SLOTS), notes[i].slice(1, 1 + 2 * SLOTS), row[WORK_DONE_COL - 1], notes[i][WORK_DONE_COL - 1], pays);
         const r = FIRST_ROW + i;
         const counted = !spans.length || spans.some((s) => r >= s[0] && r <= s[1]);
-        if (day.lines.length) days.push({ date, lines: day.lines, note: day.note, counted });
+        const dayHours = num(row[DAY_HOURS_COL - 1]);
+        if (day.lines.length || day.ours > 0 || dayHours > 0) days.push({ date, lines: day.lines, note: day.note, counted, dayHours, ours: day.ours });
+      });
+      // each Week total: the dates in the rows it adds up (or, with no SUM to go by, the rows
+      // since the last Week total) and the hours it shows
+      const weeks = [];
+      let prev = -1;
+      weekRows.forEach(([i, span]) => {
+        const a = span ? span[0] - FIRST_ROW : prev + 1;
+        const b = span ? span[1] - FIRST_ROW : i - 1;
+        prev = i;
+        let wFirst = '', wLast = '';
+        for (let k = Math.max(0, a); k <= Math.min(b, values.length - 1); k++) {
+          const d = dateAt(k);
+          if (d) { if (!wFirst) wFirst = d; wLast = d; }
+        }
+        if (!wFirst) return;
+        if ((okDate(from) && wFirst < from) || (okDate(to) && wLast > to)) return;
+        weeks.push({ first: wFirst, last: wLast, hours: num(values[i][DAY_HOURS_COL - 1]) });
       });
       if (!first) return { fileId, person, rate, rateUnit, totals, days: [], error: 'No dates in column A from row ' + FIRST_ROW + ': is this laid out like the pay-log template?' };
-      return { fileId, person, rate, rateUnit, totals, days, first, last: end };
+      return { fileId, person, rate, rateUnit, totals, days, weeks, first, last: end };
     } catch (err) {
       return { fileId, error: String((err && err.message) || err).slice(0, 300) };
     }
@@ -425,12 +449,14 @@ function readLogs_(fileIds, from, to) {
  *   values, notes  the row's B to M: property, hours, property, hours, … and their notes
  *   workDone, workDoneNote  column P and its note
  *   pays  the sheet's pay for each slot (the hidden columns), when it has worked it out
- * Slots the app wrote (note "Caliper…") are skipped; so is the Work done the app wrote.
+ * Slots the app wrote (note "Caliper…") are skipped, their hours only added up in `ours`; so is the
+ * Work done the app wrote.
  */
 function readDay_(values, notes, workDone, workDoneNote, pays) {
   const lines = [];
+  let ours = 0;
   for (let k = 0; k < SLOTS; k++) {
-    if (isOurs_(notes[2 * k])) continue;
+    if (isOurs_(notes[2 * k])) { ours = Math.round((ours + hoursOf_(values[2 * k + 1])) * 100) / 100; continue; }
     const hours = hoursOf_(values[2 * k + 1]);
     if (!(hours > 0)) continue;
     const property = text_(values[2 * k]) || NO_PROPERTY;
@@ -442,7 +468,7 @@ function readDay_(values, notes, workDone, workDoneNote, pays) {
     } else lines.push({ property, hours, pay: p });
   }
   const note = isOurs_(workDoneNote) ? '' : text_(workDone).slice(0, 500);
-  return { lines, note };
+  return { lines, note, ours };
 }
 
 /** Hours as typed: 7.5, "7.5", "7:30", or a time-of-day cell (7:30 as a duration). */
