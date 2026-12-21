@@ -7,14 +7,6 @@
    "region": "rochester",
    "pid": 1,
    "units": {
-    "4": {
-     "label": "Unit 4 · 2 bed · $1,395/mo",
-     "bedrooms": "2"
-    },
-    "11": {
-     "label": "Unit 11 · 1 bed · $1,695/mo",
-     "bedrooms": "1"
-    },
     "6": {
      "label": "Unit 6 · 2 bed · $1,895/mo",
      "bedrooms": "2"
@@ -27,17 +19,9 @@
    "region": "rochester",
    "pid": 6,
    "units": {
-    "49": {
-     "label": "Unit 4-3 · Studio · $1,045/mo",
+    "40": {
+     "label": "Unit 2-3 · Studio · $1,350/mo",
      "bedrooms": "studio"
-    },
-    "48": {
-     "label": "Unit 4-2 · Studio · $1,395/mo",
-     "bedrooms": "studio"
-    },
-    "34": {
-     "label": "Unit 1-1 · 1 bed · $1,550/mo",
-     "bedrooms": "1"
     }
    }
   },
@@ -51,12 +35,20 @@
      "label": "Unit 203RV · 1 bed · $1,600/mo",
      "bedrooms": "1"
     },
+    "80": {
+     "label": "Unit 403RV · 1 bed · $1,600/mo",
+     "bedrooms": "1"
+    },
     "70": {
-     "label": "Unit 205RV · 1 bed · $1,725/mo",
+     "label": "Unit 205RV · 1 bed · $1,700/mo",
+     "bedrooms": "1"
+    },
+    "88": {
+     "label": "Unit 505RV · 1 bed · $1,700/mo",
      "bedrooms": "1"
     },
     "102": {
-     "label": "Unit 107IL · 1 bed · $1,795/mo",
+     "label": "Unit 107IL · 1 bed · $1,750/mo",
      "bedrooms": "1"
     }
    }
@@ -69,11 +61,11 @@
    "phone": "585-748-5588",
    "units": {
     "131": {
-     "label": "Unit 12B · Studio · $1,250/mo",
+     "label": "Unit 12B · Studio · $1,270/mo",
      "bedrooms": "studio"
     },
     "132": {
-     "label": "Unit 20 · 1 bed · $1,495/mo",
+     "label": "Unit 20 · 1 bed · $1,515/mo",
      "bedrooms": "1"
     }
    }
@@ -85,7 +77,11 @@
    "pid": 11,
    "units": {
     "170": {
-     "label": "Unit 4C · 1 bed · $1,400/mo",
+     "label": "Unit 4C · 1 bed · $1,485/mo",
+     "bedrooms": "1"
+    },
+    "167": {
+     "label": "Unit 3E · 1 bed · $1,525/mo",
      "bedrooms": "1"
     }
    }
@@ -97,7 +93,7 @@
    "pid": 2,
    "units": {
     "16": {
-     "label": "Unit 2 · 1 bed · $1,445/mo",
+     "label": "Unit 2 · 1 bed · $1,495/mo",
      "bedrooms": "1"
     }
    }
@@ -107,19 +103,19 @@
    "city": "Manlius",
    "region": "syracuse",
    "pid": 3,
-   "units": {
-    "26": {
-     "label": "Unit 4 · 1 bed · $1,595/mo",
-     "bedrooms": "1"
-    }
-   }
+   "units": {}
   },
   "379-south-main-street": {
    "name": "379 South Main",
    "city": "Geneva",
    "region": "geneva",
    "pid": 10,
-   "units": {}
+   "units": {
+    "152": {
+     "label": "Unit 2 · 3 bed · $2,400/mo",
+     "bedrooms": "3"
+    }
+   }
   },
   "561-south-main-street": {
    "name": "561 South Main",
@@ -177,7 +173,7 @@
  "office_phone": "585-759-7117",
  "office_address": "176 N Water Street, Rochester, NY 14604",
  "units_as_of": "2026-12-21",
- "open_units": 14,
+ "open_units": 13,
  "holiday_promo": {
   "from": "2026-12-01",
   "until": "2026-12-31",
