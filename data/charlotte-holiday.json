@@ -10,16 +10,6 @@
    "rent": 2795,
    "ami": false,
    "available": "now"
-  },
-  {
-   "unit": "218",
-   "beds": 3,
-   "baths": 2,
-   "den": false,
-   "sqft": 1555,
-   "rent": 3295,
-   "ami": false,
-   "available": "now"
   }
  ]
 }
