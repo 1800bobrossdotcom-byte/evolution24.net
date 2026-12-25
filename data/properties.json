@@ -1,6 +1,6 @@
 {
  "_about": "Facts about each building. Everything here was read off evolution24.net and its Rent Manager listings on 22 September 2026 unless a field says otherwise. 'desc_source' is 'site' when the words are the old site's own, 'written' when the old site had no description and one was written from the listing facts and photos only. Review every 'written' one.",
- "units_as_of": "2026-12-24",
+ "units_as_of": "2026-12-25",
  "properties": [
   {
    "slug": "301-central-avenue",
@@ -26,12 +26,26 @@
    ],
    "units": [
     {
+     "uid": 4,
+     "unit": "4",
+     "beds": 2,
+     "baths": 1,
+     "rent": 1395
+    },
+    {
      "uid": 6,
      "unit": "6",
      "beds": 2,
      "baths": 1,
      "rent": 1895,
      "note": "Furnished"
+    },
+    {
+     "uid": 11,
+     "unit": "11",
+     "beds": 1,
+     "baths": 1,
+     "rent": 1695
     }
    ],
    "geo": [
@@ -69,13 +83,28 @@
    ],
    "units": [
     {
-     "uid": 40,
-     "unit": "2-3",
+     "uid": 34,
+     "unit": "1-1",
+     "beds": 1,
+     "baths": 1,
+     "sqft": 650,
+     "rent": 1550
+    },
+    {
+     "uid": 48,
+     "unit": "4-2",
+     "beds": 0,
+     "baths": 1,
+     "sqft": 450,
+     "rent": 1395
+    },
+    {
+     "uid": 49,
+     "unit": "4-3",
      "beds": 0,
      "baths": 1,
      "sqft": 400,
-     "rent": 1350,
-     "note": "Furnished"
+     "rent": 1045
     }
    ],
    "geo": [
@@ -114,7 +143,7 @@
      "beds": 1,
      "baths": 1,
      "sqft": 775,
-     "rent": 1750
+     "rent": 1795
     },
     {
      "uid": 68,
@@ -130,23 +159,7 @@
      "beds": 1,
      "baths": 1,
      "sqft": 807,
-     "rent": 1700
-    },
-    {
-     "uid": 80,
-     "unit": "403RV",
-     "beds": 1,
-     "baths": 1,
-     "sqft": 568,
-     "rent": 1600
-    },
-    {
-     "uid": 88,
-     "unit": "505RV",
-     "beds": 1,
-     "baths": 1,
-     "sqft": 807,
-     "rent": 1700
+     "rent": 1725
     }
    ],
    "geo": [
@@ -188,7 +201,7 @@
      "beds": 0,
      "baths": 1,
      "sqft": 365,
-     "rent": 1270
+     "rent": 1250
     },
     {
      "uid": 132,
@@ -196,7 +209,7 @@
      "beds": 1,
      "baths": 1,
      "sqft": 470,
-     "rent": 1515
+     "rent": 1495
     }
    ],
    "geo": [
@@ -226,20 +239,12 @@
    ],
    "units": [
     {
-     "uid": 167,
-     "unit": "3E",
-     "beds": 1,
-     "baths": 1,
-     "sqft": 1050,
-     "rent": 1525
-    },
-    {
      "uid": 170,
      "unit": "4C",
      "beds": 1,
      "baths": 1,
      "sqft": 800,
-     "rent": 1485
+     "rent": 1400
     }
    ],
    "geo": [
@@ -333,7 +338,7 @@
      "unit": "2",
      "beds": 1,
      "baths": 1,
-     "rent": 1495
+     "rent": 1600
     }
    ],
    "geo": [
@@ -363,7 +368,15 @@
     "Parking lot",
     "On-site laundry"
    ],
-   "units": [],
+   "units": [
+    {
+     "uid": 26,
+     "unit": "4",
+     "beds": 1,
+     "baths": 1,
+     "rent": 1450
+    }
+   ],
    "geo": [
     43.00654,
     -75.98291
@@ -391,15 +404,7 @@
     "On-site laundry",
     "Fireplaces"
    ],
-   "units": [
-    {
-     "uid": 152,
-     "unit": "2",
-     "beds": 3,
-     "baths": 1,
-     "rent": 2400
-    }
-   ],
+   "units": [],
    "geo": [
     42.8661,
     -76.98465
