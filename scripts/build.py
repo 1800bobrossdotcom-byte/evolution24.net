@@ -1917,7 +1917,7 @@ def city_page(key):
       <h2 data-reveal class="i1">Every address <em>in {esc(name)}.</em></h2>
       <ul class="places" data-reveal>{places}</ul>
       {search_links(key)}
-      {f'<p class="by-city" lang="es">¿Prefiere español? <a href="{ES_URL}" hreflang="es">Apartamentos en Rochester, en español</a></p>' if key == "rochester" else ""}
+      {f'<p class="by-city" lang="es">¿Prefiere español? Hablamos español. <a href="{ES_URL}" hreflang="es">Apartamentos en Rochester, en español</a></p>' if key == "rochester" else ""}
     </div>
     <div>
       <p class="label" data-reveal>Questions</p>
@@ -1974,8 +1974,8 @@ def spanish_page():
     k, rf = len(rows), min((u["rent"] for _, u in rows), default=None)
     trail = [("Inicio", "/"), ("Rochester", city_url(key)), ("En español", url)]
     lead = (f"{k} {'apartamento disponible' if k == 1 else 'apartamentos disponibles'} ahora, desde {money(rf)} al mes. "
-            "Estudios, lofts y apartamentos de 1 a 3 habitaciones en el centro y el East End, de una empresa familiar.") if k else \
-           "Estudios, lofts y apartamentos de 1 a 3 habitaciones en el centro y el East End, de una empresa familiar."
+            "Estudios, lofts y apartamentos de 1 a 3 habitaciones en el centro y el East End, de una empresa familiar. Hablamos español.") if k else \
+           "Estudios, lofts y apartamentos de 1 a 3 habitaciones en el centro y el East End, de una empresa familiar. Hablamos español."
     cards = ""
     for p in props:
         area, text = ES_BUILDINGS.get(p["slug"], (p["area"], ""))
@@ -2019,7 +2019,9 @@ def spanish_page():
             ("¿Puedo tener mascotas?",
              f"Sí: hasta dos mascotas por hogar, con un depósito no reembolsable de ${PET_DEPOSIT} y ${PET_FEE} al mes por mascota. Charlotte Square tiene sus propias reglas."),
             ("¿Cómo hago la solicitud?",
-             f"Elija un apartamento y presione Solicitar. Se abre un formulario corto (en inglés) y nuestro equipo le responde con la solicitud y los próximos pasos. También puede llamarnos al {PHONE}.")]
+             f"Elija un apartamento y presione Solicitar. Se abre un formulario corto (en inglés) y nuestro equipo le responde con la solicitud y los próximos pasos. También puede llamarnos al {PHONE}."),
+            ("¿Hablan español?",
+             f"Sí. Llámenos al {PHONE} o escríbanos en español, y alguien de nuestro equipo le atiende en español para visitas, preguntas y la solicitud.")]
     faq_html = "".join(f'<details data-reveal><summary>{esc(q)}<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>{esc(a)}</p></div></details>' for q, a in faqs)
     body = f"""{page_hero('Rochester, Nueva York', 'Apartamentos en|*Rochester*, NY.', esc(lead), trail)}
 {avail}
@@ -2040,9 +2042,9 @@ def spanish_page():
 <section class="section cta ink">
   {logo_mark()}
   <div class="wrap cta-inner">
-    <p class="label" data-reveal>Hable con nosotros</p>
+    <p class="label" data-reveal>Hablamos español</p>
     <h2 data-reveal class="i1">Encuentre su <em>hogar.</em></h2>
-    <p class="lead" data-reveal>Llame a la oficina o envíenos un mensaje para una visita, un apartamento o una solicitud. Somos un equipo pequeño y respondemos.</p>
+    <p class="lead" data-reveal>Hablamos español. Llame a la oficina o envíenos un mensaje para una visita, un apartamento o una solicitud. Somos un equipo pequeño y respondemos.</p>
     <div class="cta-row" data-reveal>
       <a class="big" href="tel:{PHONE_TEL}">{PHONE}</a>
       <a class="btn btn--solid" href="/contact-us/">Enviar un mensaje {icon('arrow')}</a>
@@ -2054,7 +2056,7 @@ def spanish_page():
              {"@type": "FAQPage", "@id": f"{SITE}{url}#faq", "inLanguage": "es-US",
               "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}]
     title = "Apartamentos en Renta en Rochester, NY | Evolution24"
-    desc = fit(f"{k} apartamentos en renta en Rochester, NY, desde {money(rf)} al mes." if k else "Apartamentos en renta en Rochester, NY.",
+    desc = fit(f"{k} apartamentos en renta en Rochester, NY, desde {money(rf)} al mes. Hablamos español." if k else "Apartamentos en renta en Rochester, NY. Hablamos español.",
                "Estudios, lofts y de 1 a 3 habitaciones en el centro y el East End.", f"Llame al {PHONE}.")
     return page(url=url, title=title, desc=desc, body=body, graph=graph, page_type="CollectionPage", crumbs=trail,
                 og=og_for(f"city-{key}", "Apartamentos de Evolution24 en Rochester, Nueva York"), lang="es",
