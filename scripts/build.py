@@ -1023,8 +1023,9 @@ def deals_page():
     if not PROMO_ON:
         body = f"""{page_hero('Deals', 'No deals *right now.*', 'There is no special offer on at the moment. Every home we have open is on the properties page.', trail)}
 {cta_block()}"""
+        # Between promotions the page stays up (old links land somewhere) but out of search results.
         return page(url="/deals/", title="Deals | Evolution24 Properties", desc="Special offers on Evolution24 apartments, when there are any.",
-                    body=body, crumbs=trail)
+                    body=body, crumbs=trail).replace('<meta name="robots" content="index, follow, max-image-preview:large">', '<meta name="robots" content="noindex, follow">')
     cs_rows = ""
     if cs:
         items = "".join(
@@ -1183,7 +1184,7 @@ def employers_page():
 {place}
 {employees}
 {form}"""
-    title = "Employee Housing Partnership for Employers | Evolution24 Properties"
+    title = "Employee Housing Partnership | Evolution24 Properties"
     desc = fit(f"A free partnership for Rochester-area employers: partner incentives, a dedicated leasing contact and relocation help for your employees at {where}."
                , "Optional employer-sponsored rent or deposit contributions.")
     return page(url=url, title=title, desc=desc, body=body, crumbs=trail,
@@ -2303,7 +2304,7 @@ def privacy():
 <p>{NAME}, {OFFICE['street']}, {OFFICE['city']}, NY {OFFICE['zip']}.</p>
 </div></section>"""
     return page(url="/privacy/", title="Privacy, Accessibility & Fair Housing | Evolution24 Properties",
-                desc="Evolution24 Properties is an Equal Housing Opportunity provider. No cookies for visitors, and our own visit counts with no IP addresses kept. Our privacy and accessibility statement.",
+                desc="Evolution24 Properties' privacy and accessibility statement. We are an Equal Housing Opportunity provider, and set no cookies for visitors.",
                 body=body, crumbs=[("Home", "/"), ("Privacy", "/privacy/")])
 
 
