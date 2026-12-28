@@ -26,26 +26,12 @@
    ],
    "units": [
     {
-     "uid": 4,
-     "unit": "4",
-     "beds": 2,
-     "baths": 1,
-     "rent": 1395
-    },
-    {
      "uid": 6,
      "unit": "6",
      "beds": 2,
      "baths": 1,
-     "rent": 1895,
+     "rent": 1800,
      "note": "Furnished"
-    },
-    {
-     "uid": 11,
-     "unit": "11",
-     "beds": 1,
-     "baths": 1,
-     "rent": 1695
     }
    ],
    "geo": [
@@ -91,12 +77,22 @@
      "rent": 1550
     },
     {
+     "uid": 40,
+     "unit": "2-3",
+     "beds": 0,
+     "baths": 1,
+     "sqft": 400,
+     "rent": 1350,
+     "note": "Furnished"
+    },
+    {
      "uid": 48,
      "unit": "4-2",
      "beds": 0,
      "baths": 1,
      "sqft": 450,
-     "rent": 1395
+     "rent": 1655,
+     "note": "Furnished"
     },
     {
      "uid": 49,
@@ -104,7 +100,7 @@
      "beds": 0,
      "baths": 1,
      "sqft": 400,
-     "rent": 1045
+     "rent": 1135
     }
    ],
    "geo": [
@@ -143,7 +139,7 @@
      "beds": 1,
      "baths": 1,
      "sqft": 775,
-     "rent": 1795
+     "rent": 1750
     },
     {
      "uid": 68,
@@ -154,12 +150,20 @@
      "rent": 1600
     },
     {
-     "uid": 70,
-     "unit": "205RV",
+     "uid": 80,
+     "unit": "403RV",
+     "beds": 1,
+     "baths": 1,
+     "sqft": 568,
+     "rent": 1600
+    },
+    {
+     "uid": 88,
+     "unit": "505RV",
      "beds": 1,
      "baths": 1,
      "sqft": 807,
-     "rent": 1725
+     "rent": 1700
     }
    ],
    "geo": [
@@ -196,12 +200,12 @@
    ],
    "units": [
     {
-     "uid": 131,
-     "unit": "12B",
+     "uid": 125,
+     "unit": "7",
      "beds": 0,
      "baths": 1,
      "sqft": 365,
-     "rent": 1250
+     "rent": 1195
     },
     {
      "uid": 132,
@@ -209,7 +213,7 @@
      "beds": 1,
      "baths": 1,
      "sqft": 470,
-     "rent": 1495
+     "rent": 1515
     }
    ],
    "geo": [
@@ -239,12 +243,20 @@
    ],
    "units": [
     {
+     "uid": 167,
+     "unit": "3E",
+     "beds": 1,
+     "baths": 1,
+     "sqft": 1050,
+     "rent": 1695
+    },
+    {
      "uid": 170,
      "unit": "4C",
      "beds": 1,
      "baths": 1,
      "sqft": 800,
-     "rent": 1400
+     "rent": 1485
     }
    ],
    "geo": [
@@ -296,10 +308,10 @@
    ],
    "external": "https://www.charlottesquareroc.com/",
    "rent_range": [
-    1990,
-    3295
+    2095,
+    3995
    ],
-   "rent_as_of": "2026-12-21",
+   "rent_as_of": "2026-12-28",
    "leasing": {
     "name": "Tatum Hartmann",
     "phone": "(585) 748-5588",
@@ -332,15 +344,7 @@
     "Parking lot",
     "Garage parking available"
    ],
-   "units": [
-    {
-     "uid": 16,
-     "unit": "2",
-     "beds": 1,
-     "baths": 1,
-     "rent": 1600
-    }
-   ],
+   "units": [],
    "geo": [
     43.06845,
     -76.11633
@@ -368,15 +372,7 @@
     "Parking lot",
     "On-site laundry"
    ],
-   "units": [
-    {
-     "uid": 26,
-     "unit": "4",
-     "beds": 1,
-     "baths": 1,
-     "rent": 1450
-    }
-   ],
+   "units": [],
    "geo": [
     43.00654,
     -75.98291
@@ -404,7 +400,15 @@
     "On-site laundry",
     "Fireplaces"
    ],
-   "units": [],
+   "units": [
+    {
+     "uid": 152,
+     "unit": "2",
+     "beds": 3,
+     "baths": 1,
+     "rent": 2400
+    }
+   ],
    "geo": [
     42.8661,
     -76.98465

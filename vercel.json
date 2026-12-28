@@ -255,18 +255,6 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "4"
-    }
-   ],
-   "destination": "/properties/301-central-avenue/#units",
-   "permanent": true
-  },
-  {
-   "source": "/unit-detail/",
-   "has": [
-    {
-     "type": "query",
-     "key": "uid",
      "value": "6"
     }
    ],
@@ -279,10 +267,10 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "11"
+     "value": "34"
     }
    ],
-   "destination": "/properties/301-central-avenue/#units",
+   "destination": "/properties/145-south-fitzhugh-street/#units",
    "permanent": true
   },
   {
@@ -291,7 +279,7 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "34"
+     "value": "40"
     }
    ],
    "destination": "/properties/145-south-fitzhugh-street/#units",
@@ -351,7 +339,7 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "70"
+     "value": "80"
     }
    ],
    "destination": "/properties/water-street/#units",
@@ -363,7 +351,19 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "131"
+     "value": "88"
+    }
+   ],
+   "destination": "/properties/water-street/#units",
+   "permanent": true
+  },
+  {
+   "source": "/unit-detail/",
+   "has": [
+    {
+     "type": "query",
+     "key": "uid",
+     "value": "125"
     }
    ],
    "destination": "/properties/biltmore/#units",
@@ -387,6 +387,18 @@
     {
      "type": "query",
      "key": "uid",
+     "value": "167"
+    }
+   ],
+   "destination": "/properties/181-st-paul-street/#units",
+   "permanent": true
+  },
+  {
+   "source": "/unit-detail/",
+   "has": [
+    {
+     "type": "query",
+     "key": "uid",
      "value": "170"
     }
    ],
@@ -399,22 +411,10 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "16"
+     "value": "152"
     }
    ],
-   "destination": "/properties/2215-james-street/#units",
-   "permanent": true
-  },
-  {
-   "source": "/unit-detail/",
-   "has": [
-    {
-     "type": "query",
-     "key": "uid",
-     "value": "26"
-    }
-   ],
-   "destination": "/properties/121-park-drive/#units",
+   "destination": "/properties/379-south-main-street/#units",
    "permanent": true
   },
   {
