@@ -589,8 +589,12 @@ def fit(text, *more, limit=158):
 
 
 def page(*, url, title, desc, body, graph=(), crumbs=None, og=None, preload=None, page_type="WebPage", dark_header=True, extra_head="",
-         contact="/contact-us/"):
+         contact="/contact-us/", lang="en", alternates=()):
+    """lang "es": a page whose body is in Spanish (the header, menu and footer stay English and are
+    marked so). alternates: (hreflang, url) pairs for the same page in each language."""
     canonical = SITE + url
+    es = lang == "es"
+    extra_head = "".join(f'<link rel="alternate" hreflang="{h}" href="{SITE}{u}">\n' for h, u in alternates) + extra_head
     og = og or og_for("site", f"{NAME}: apartments in Rochester, Syracuse and Geneva, NY") or \
         {"url": f"{SITE}/assets/img/og.png", "w": 1200, "h": 630, "alt": NAME}
     trail = crumbs or [("Home", "/")]
@@ -599,7 +603,7 @@ def page(*, url, title, desc, body, graph=(), crumbs=None, og=None, preload=None
              {"@type": page_type, "@id": canonical + "#webpage", "url": canonical, "name": title, "description": desc,
               "isPartOf": {"@id": f"{SITE}/#website"}, "about": {"@id": f"{SITE}/#organization"},
               "primaryImageOfPage": {"@type": "ImageObject", "url": og["url"], "width": og["w"], "height": og["h"]},
-              "breadcrumb": {"@id": canonical + "#breadcrumb"}, "inLanguage": "en-US", "dateModified": modified},
+              "breadcrumb": {"@id": canonical + "#breadcrumb"}, "inLanguage": "es-US" if es else "en-US", "dateModified": modified},
              crumbs_node(url, trail), *graph]
     ld = json.dumps({"@context": "https://schema.org", "@graph": nodes}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     pre = ""
@@ -614,7 +618,7 @@ def page(*, url, title, desc, body, graph=(), crumbs=None, og=None, preload=None
     nav = "".join(f'<a href="{u}"{current(u)}>{n}</a>' for n, u in links)
     drawer_links = ([("Holiday deals", "/deals/")] if PROMO_ON else []) + links
     drawer = "".join(f'<a class="d-link i{i}" href="{u}">{n}</a>' for i, (n, u) in enumerate(drawer_links))
-    return f"""<!doctype html>
+    out = f"""<!doctype html>
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
@@ -680,10 +684,18 @@ def page(*, url, title, desc, body, graph=(), crumbs=None, og=None, preload=None
 </main>
 {lightbox() if 'data-photos=' in body and 'class="lightbox"' not in body else ''}
 {footer()}
-{"" if url in ("/privacy/", "/404.html", "/deals/") else deal_dialog()}
+{"" if url in ("/privacy/", "/404.html", "/deals/") or es else deal_dialog()}
 </body>
 </html>
 """
+    if es:
+        out = (out.replace('<html lang="en-US">', '<html lang="es-US">', 1)
+                  .replace('<meta property="og:locale" content="en_US">', '<meta property="og:locale" content="es_US">\n<meta property="og:locale:alternate" content="en_US">', 1)
+                  .replace('<a class="skip" href="#main">Skip to content</a>', '<a class="skip" href="#main">Saltar al contenido</a>', 1)
+                  .replace('<header class="site-header">', '<header class="site-header" lang="en-US">', 1)
+                  .replace('<div class="drawer" id="drawer">', '<div class="drawer" id="drawer" lang="en-US">', 1)
+                  .replace('<footer class="site-footer">', '<footer class="site-footer" lang="en-US">', 1))
+    return out
 
 
 def footer():
@@ -1905,6 +1917,7 @@ def city_page(key):
       <h2 data-reveal class="i1">Every address <em>in {esc(name)}.</em></h2>
       <ul class="places" data-reveal>{places}</ul>
       {search_links(key)}
+      {f'<p class="by-city" lang="es">¿Prefiere español? <a href="{ES_URL}" hreflang="es">Apartamentos en Rochester, en español</a></p>' if key == "rochester" else ""}
     </div>
     <div>
       <p class="label" data-reveal>Questions</p>
@@ -1920,9 +1933,132 @@ def city_page(key):
     desc = fit(f"{k} {'apartment' if k == 1 else 'apartments'} for rent in {name}, NY, from {money(rf)} a month." if k
                else f"Apartments in {name}, NY, from a family-owned landlord.",
                r["blurb"], " and ".join(f"{p['street']} in {p['city']}" for p in props) + ".", "Family-owned; tours by appointment.")
+    alts = (("en-US", url), ("es-US", ES_URL), ("x-default", url)) if key == "rochester" else ()
     return page(url=url, title=title, desc=desc, body=body, graph=graph, page_type="CollectionPage",
                 crumbs=[("Home", "/"), ("Properties", "/properties/"), (name, url)],
-                og=og_for(f"city-{key}", f"Evolution24 apartments in {name}, New York"), preload=None)
+                og=og_for(f"city-{key}", f"Evolution24 apartments in {name}, New York"), preload=None, alternates=alts)
+
+
+# ---------------------------------------------------------------- en español
+# Rochester's page in Spanish: Search Console showed "apartamentos en rochester" and its kin
+# with impressions and no page of ours in Spanish. Body copy only; the chrome stays English.
+ES_URL = "/es/apartamentos/rochester-ny/"
+ES_MONTHS = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+ES_BUILDINGS = {
+    "301-central-avenue": ("Centro de Rochester", "Apartamentos completamente renovados de 1 y 2 habitaciones, amueblados o sin amueblar, con lavadora y secadora en el apartamento, lavaplatos y aire acondicionado central."),
+    "145-south-fitzhugh-street": ("Justo afuera del centro", "Estudios y apartamentos de 1 habitación en una calle tranquila, cerca de tiendas, restaurantes, escuelas y hospitales. Estacionamiento fuera de la calle y lavandería en el edificio."),
+    "water-street": ("Centro de Rochester", "Lofts renovados en dos edificios de ladrillo rojo en North Water Street, a pasos de Main Street y del río Genesee. Techos altos, ventanales, ascensor, gimnasio y lavandería en el edificio."),
+    "biltmore": ("East End", "Un edificio clásico en Alexander Street con un vestíbulo restaurado. Estudios amueblados con WiFi y electrodomésticos incluidos, y se aceptan mascotas."),
+    "181-st-paul-street": ("Centro de Rochester", "Lofts en un edificio de ladrillo de siete pisos en St. Paul Street: ventanas altas, pisos de madera y ladrillo pintado, cerca del río y del corazón de la ciudad."),
+    "charlotte-square": ("East End", "Apartamentos de lujo de 1 a 3 habitaciones en un edificio nuevo, con terraza o balcón privado, lavadora y secadora, gimnasio, salón comunitario y garaje."),
+}
+
+
+def es_date(iso):
+    d = dt.date.fromisoformat(iso)
+    return f"{d.day} de {ES_MONTHS[d.month - 1]} de {d.year}"
+
+
+def es_kind(u):
+    b = u["beds"]
+    k = "Estudio" if b == 0 else "1 habitación" if b == 1 else f"{b} habitaciones"
+    return k + (" · Amueblado" if furnished_unit(u) else "")
+
+
+def spanish_page():
+    key = "rochester"
+    url = ES_URL
+    props = sorted((p for p in PROPS if p["region"] == key),
+                   key=lambda p: FEATURED.index(p["slug"]) if p["slug"] in FEATURED else len(FEATURED))
+    rows = [(p, u) for p, u in ALL_UNITS if p["region"] == key]
+    k, rf = len(rows), min((u["rent"] for _, u in rows), default=None)
+    trail = [("Inicio", "/"), ("Rochester", city_url(key)), ("En español", url)]
+    lead = (f"{k} {'apartamento disponible' if k == 1 else 'apartamentos disponibles'} ahora, desde {money(rf)} al mes. "
+            "Estudios, lofts y apartamentos de 1 a 3 habitaciones en el centro y el East End, de una empresa familiar.") if k else \
+           "Estudios, lofts y apartamentos de 1 a 3 habitaciones en el centro y el East End, de una empresa familiar."
+    cards = ""
+    for p in props:
+        area, text = ES_BUILDINGS.get(p["slug"], (p["area"], ""))
+        n = sum(1 for q, _ in rows if q is p)
+        if p.get("external"):
+            status, href, rel = "Vea la disponibilidad en su sitio", CS_AVAILABILITY, ' rel="noopener"'
+        else:
+            status, href, rel = (f"{n} disponible{'s' if n != 1 else ''} ahora" if n else "Lista de espera"), prop_url(p), ""
+        cards += (f'<li><a href="{href}"{rel}><strong>{esc(p["name"])}</strong></a>'
+                  f'<span>{esc(p["street"])} · {esc(area)} · {esc(status)}</span>'
+                  f'{f"<span>{esc(text)}</span>" if text else ""}</li>')
+    trs = "".join(f"""<tr data-tags="{unit_tag(u)} {p['region']}">
+  <td class="u-prop"><a href="{prop_url(p)}">{esc(p["name"])}</a><small>{esc(p["city"])}</small></td><td data-k="Unidad">{esc(u["unit"])}</td><td>{es_kind(u)}</td>
+  <td data-k="">{f'{u["sqft"]:,} pies²' if u.get("sqft") else "—"}</td>
+  <td class="u-rent">{money(u['rent'])}<small>/mes</small></td>
+  <td class="u-act"><a class="btn" href="{apply_url(p, u)}" aria-label="Solicitar la unidad {esc(u['unit'])} en {esc(p['name'])}">Solicitar {icon('arrow')}</a></td>
+</tr>""" for p, u in rows)
+    if rows:
+        avail = f"""<section class="section ink" id="available">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="label" data-reveal>Disponibles ahora</p><h2 data-reveal class="i1">{k} {'hogar' if k == 1 else 'hogares'} en <em>Rochester.</em></h2></div>
+      <p class="lead" data-reveal>Ordenados por renta. Presione Solicitar en cualquier apartamento y nuestro equipo le enviará la solicitud.</p>
+    </div>
+    <div data-reveal><table class="units">
+<caption>Disponibilidad y rentas al {es_date(UNITS_AS_OF)}. Nuestro equipo confirma la renta y la fecha de mudanza.</caption>
+<thead><tr><th>Edificio</th><th>Unidad</th><th>Tipo</th><th>Tamaño</th><th>Renta</th><th><span class="sr-only">Solicitar</span></th></tr></thead>
+<tbody>{trs}</tbody></table></div>
+  </div>
+</section>"""
+    else:
+        avail = f"""<section class="section ink" id="available"><div class="wrap">
+  <p class="label" data-reveal>Disponibilidad</p><h2 data-reveal class="i1">Todo rentado, <em>por ahora.</em></h2>
+  <p class="lead" data-reveal>Hoy no hay apartamentos libres en Rochester. Únase a la lista de espera y le avisamos en cuanto se abra uno.</p>
+</div></section>"""
+    faqs = [("¿Cuántos apartamentos hay disponibles en Rochester?",
+             (f"{k}, al {es_date(UNITS_AS_OF)}, desde {money(rf)} al mes. La disponibilidad cambia a menudo; nuestro equipo confirma la renta y la fecha de mudanza."
+              if k else f"Ninguno al {es_date(UNITS_AS_OF)}. Únase a la lista de espera y le avisamos cuando se abra uno.")),
+            ("¿Dónde están los apartamentos?",
+             "; ".join(f"{p['name']}, {p['street']} ({ES_BUILDINGS.get(p['slug'], (p['area'],))[0]})" for p in props) + "."),
+            ("¿Puedo tener mascotas?",
+             f"Sí: hasta dos mascotas por hogar, con un depósito no reembolsable de ${PET_DEPOSIT} y ${PET_FEE} al mes por mascota. Charlotte Square tiene sus propias reglas."),
+            ("¿Cómo hago la solicitud?",
+             f"Elija un apartamento y presione Solicitar. Se abre un formulario corto (en inglés) y nuestro equipo le responde con la solicitud y los próximos pasos. También puede llamarnos al {PHONE}.")]
+    faq_html = "".join(f'<details data-reveal><summary>{esc(q)}<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>{esc(a)}</p></div></details>' for q, a in faqs)
+    body = f"""{page_hero('Rochester, Nueva York', 'Apartamentos en|*Rochester*, NY.', esc(lead), trail)}
+{avail}
+<section class="section">
+  <div class="wrap p-intro">
+    <div>
+      <p class="label" data-reveal>Nuestros edificios</p>
+      <h2 data-reveal class="i1">Cada dirección <em>en Rochester.</em></h2>
+      <ul class="places" data-reveal>{cards}</ul>
+      <p class="by-city" lang="en">In English: <a href="{city_url(key)}" hreflang="en">Apartments in Rochester, NY</a></p>
+    </div>
+    <div>
+      <p class="label" data-reveal>Preguntas</p>
+      <div class="faq">{faq_html}</div>
+    </div>
+  </div>
+</section>
+<section class="section cta ink">
+  {logo_mark()}
+  <div class="wrap cta-inner">
+    <p class="label" data-reveal>Hable con nosotros</p>
+    <h2 data-reveal class="i1">Encuentre su <em>hogar.</em></h2>
+    <p class="lead" data-reveal>Llame a la oficina o envíenos un mensaje para una visita, un apartamento o una solicitud. Somos un equipo pequeño y respondemos.</p>
+    <div class="cta-row" data-reveal>
+      <a class="big" href="tel:{PHONE_TEL}">{PHONE}</a>
+      <a class="btn btn--solid" href="/contact-us/">Enviar un mensaje {icon('arrow')}</a>
+    </div>
+  </div>
+</section>"""
+    items = [{"@type": "ListItem", "position": i + 1, "url": SITE + prop_url(p), "name": p["name"]} for i, p in enumerate(props)]
+    graph = [{"@type": "ItemList", "@id": f"{SITE}{url}#list", "name": "Apartamentos de Evolution24 en Rochester", "numberOfItems": len(props), "itemListElement": items},
+             {"@type": "FAQPage", "@id": f"{SITE}{url}#faq", "inLanguage": "es-US",
+              "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}]
+    title = "Apartamentos en Renta en Rochester, NY | Evolution24"
+    desc = fit(f"{k} apartamentos en renta en Rochester, NY, desde {money(rf)} al mes." if k else "Apartamentos en renta en Rochester, NY.",
+               "Estudios, lofts y de 1 a 3 habitaciones en el centro y el East End.", f"Llame al {PHONE}.")
+    return page(url=url, title=title, desc=desc, body=body, graph=graph, page_type="CollectionPage", crumbs=trail,
+                og=og_for(f"city-{key}", "Apartamentos de Evolution24 en Rochester, Nueva York"), lang="es",
+                alternates=(("en-US", city_url(key)), ("es-US", url), ("x-default", city_url(key))))
 
 
 def about():
@@ -2722,6 +2858,7 @@ def main():
         write(f"{city_url(key).strip('/')}/index.html", city_page(key))
         for slug, words, home_, building in SEARCHES.get(key, []):
             write(f"{search_url(key, slug).strip('/')}/index.html", search_page(key, slug, words, home_, building))
+    write(ES_URL.strip("/") + "/index.html", spanish_page())
     write("about-us/index.html", about())
     write("faqs/index.html", faqs())
     write("careers/index.html", careers())
@@ -2740,7 +2877,7 @@ def main():
     # crawl surface
     urls = [("/", [(src(s, photo(s, i), 1600 if 1600 in photo(s, i)["widths"] else photo(s, i)["widths"][-1]), photo(s, i)["alt"])
                    for s, i in (("561-south-main-street", "03-bedroom-tin-ceiling"), ("biltmore", "01-lobby"))]),
-            ("/properties/", [])] + [(city_url(k), []) for k in REGIONS] + [(search_url(k, s[0]), []) for k in REGIONS for s in SEARCHES.get(k, [])]
+            ("/properties/", [])] + [(city_url(k), []) for k in REGIONS] + [(search_url(k, s[0]), []) for k in REGIONS for s in SEARCHES.get(k, [])] + [(ES_URL, [])]
     for p in PROPS:
         urls.append((prop_url(p), [(src(p["slug"], ph, ph["widths"][-1]), ph["alt"]) for ph in gallery_photos(p["slug"])]))
     urls += [("/about-us/", []), ("/faqs/", []), ("/contact-us/", []), ("/careers/", []), ("/employers/", []), ("/commercial/", [(src(c["photos"], ph, ph["widths"][-1]), ph["alt"]) for c in COMMERCIAL for ph in cx_pics(c)]), ("/privacy/", [])]

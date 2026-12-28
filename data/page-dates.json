@@ -12,11 +12,11 @@
   "date": "2026-10-29"
  },
  "/apartments/geneva-ny/": {
-  "hash": "d58c687508011ba9",
+  "hash": "759fdae47b8a7e62",
   "date": "2026-12-28"
  },
  "/apartments/rochester-ny/": {
-  "hash": "8693b1800caca8ac",
+  "hash": "5281b37e520d6db7",
   "date": "2026-12-28"
  },
  "/apartments/rochester-ny/furnished/": {
@@ -44,7 +44,7 @@
   "date": "2026-12-28"
  },
  "/apartments/syracuse-ny/": {
-  "hash": "85d9138b88892799",
+  "hash": "0d7e7a4f5059ada2",
   "date": "2026-12-28"
  },
  "/careers/": {
@@ -74,6 +74,10 @@
  "/employers/charlotte-square/": {
   "hash": "91ba042c878e9008",
   "date": "2026-12-04"
+ },
+ "/es/apartamentos/rochester-ny/": {
+  "hash": "537a2302854d05ac",
+  "date": "2026-12-28"
  },
  "/faqs/": {
   "hash": "489115069b2513f8",
