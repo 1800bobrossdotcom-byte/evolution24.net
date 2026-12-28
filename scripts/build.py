@@ -1520,7 +1520,12 @@ def prop_chips(group):
 
 def by_city():
     links = " · ".join(f'<a href="{city_url(k)}">{esc(r["name"])}</a>' for k, r in REGIONS.items())
-    return f'<p class="by-city">By city: {links}</p>'
+    # The kinds of home renters search for, linked from the strongest pages (home, properties),
+    # so the search pages are found and ranked: Search Console shows them getting impressions.
+    rk = "rochester"
+    kinds = " · ".join(f'<a href="{search_url(rk, s)}">{esc(words)}</a>' for s, words, _, _ in SEARCHES.get(rk, []))
+    more = f'<p class="by-city">In Rochester: {kinds}</p>' if kinds else ""
+    return f'<p class="by-city">By city: {links}</p>{more}'
 
 
 def properties_index():
