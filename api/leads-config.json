@@ -19,20 +19,20 @@
    "region": "rochester",
    "pid": 6,
    "units": {
-    "49": {
-     "label": "Unit 4-3 · Studio · $1,135/mo",
+    "48": {
+     "label": "Unit 4-2 · Studio · $1,195/mo",
      "bedrooms": "studio"
     },
-    "40": {
-     "label": "Unit 2-3 · Studio · $1,350/mo",
+    "49": {
+     "label": "Unit 4-3 · Studio · $1,195/mo",
      "bedrooms": "studio"
     },
     "34": {
-     "label": "Unit 1-1 · 1 bed · $1,550/mo",
+     "label": "Unit 1-1 · 1 bed · $1,450/mo",
      "bedrooms": "1"
     },
-    "48": {
-     "label": "Unit 4-2 · Studio · $1,655/mo",
+    "40": {
+     "label": "Unit 2-3 · Studio · $1,475/mo",
      "bedrooms": "studio"
     }
    }
