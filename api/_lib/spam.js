@@ -76,6 +76,10 @@ const STRONG = [
   /\b(whatsapp|telegram) (me|us)\b/, /\b(catalog(ue)?|directory) (listing|registration)\b/,
   /\b(add|list|include|feature) (you|your (business|company|property|listing))( to| in| on)? (the|our|a) [\w ]{0,30}(catalog(ue)?|directory|listings?)\b/,
   /\bfree to (be listed|list|register)\b/, /\bget (listed|featured)\b/, /\bregistration link\b/, /\bsocial media (management|marketing)\b/, /\bai (chat ?bot|agent|automation)s?\b/,
+  // Virtual-assistant and back-office pitches ("we help business owners offload their day-to-day tasks").
+  /\blead prospecting\b/, /\b(offload|delegate|outsource) (your|their) (day[- ]to[- ]day |daily |admin(istrative)? )?(tasks|work|operations)\b/,
+  /\bdatabase management\b/, /\b(administrative|admin|back[- ]office) (tasks|support|services)\b/, /\bcold (calling|outreach)\b/,
+  /\bappointment setting\b/, /\b(offshore|remote) (staff|staffing|team|talent)\b/,
 ];
 const SOFT = [
   /\byour (website|site|business|company|brand|online presence)\b/, /\bdear (sir|madam|owner|business owner|website owner|team)\b/,
@@ -84,6 +88,8 @@ const SOFT = [
   /\bincrease (your )?(sales|revenue|traffic|bookings)\b/, /\bboost (your )?(sales|revenue|traffic|business|ranking)\b/,
   /\breply (with )?"?yes"?\b/, /\bi (wrote|reached out|emailed|contacted) (to )?you (earlier|before|previously|last week)\b/,
   /\bjust a (quick |friendly )?(reminder|follow[- ]up)\b/, /\bunsubscribe\b/, /\bopt[- ]out\b/, /\bnot spam\b/,
+  /\bbusiness owners?\b/, /\bgrow(ing)? (your|their) business(es)?\b/, /\b(additional|extra) support\b/,
+  /\bare you (currently )?(looking for|in need of) (any )?(additional |extra )?(help|support|assistance)\b/,
 ];
 const URLS = /(?:https?:\/\/|www\.)[^\s<>"']+|\b[a-z0-9][a-z0-9-]{0,62}\.(?:com|net|org|info|biz|io|co|ru|su|cn|top|xyz|site|online|shop|store|click|link|live|pro|app|dev|me|us|uk|in|tk|ua|pl|de|br|ly|gl|gd|to)\b(?:\/[^\s]*)?/gi;
 const MARKUP = /<a\s|href\s*=|\[url|\[link/i;
@@ -162,6 +168,10 @@ function spamCheck(row) {
   const own = domain.toLowerCase().replace(/^www\./, '');
   if (own && !/^(gmail|yahoo|outlook|hotmail|icloud|aol|live|msn|me|proton|protonmail)\./.test(own)
       && hosts.some((h) => h === own || h.endsWith(`.${own}`))) add(2, `links to the sender's own site (${own})`);
+  // The sender's company named in the message, at its own email domain: "this is Brianna with VAs4Hire" from vas4hire.com.
+  const brand = own.split('.')[0];
+  if (brand.length >= 4 && !/^(gmail|yahoo|outlook|hotmail|icloud|aol|live|msn|me|proton|protonmail|comcast|verizon|att|rochester)$/.test(brand)
+      && lower.replace(/[^a-z0-9]/g, '').includes(brand.replace(/[^a-z0-9]/g, ''))) add(2, `names the sender's own company (${own})`);
   if (DISPOSABLE.has(domain.toLowerCase())) add(2, 'throwaway email address');
   else if (ODD_EMAIL.test(domain)) add(2, `email at an unusual domain (${domain.toLowerCase()})`);
   const digits = String(row.phone || '').replace(/\D/g, '');

@@ -189,6 +189,15 @@ const readJson = (req) => new Promise((resolve) => { let b = ''; req.on('data', 
       message: 'Hello there,\n\nI wrote to you earlier with an offer to add you to the Tourist catalog.\nJust a reminder, here is the quick registration link: touristvale.com\nIt is free to be listed in the catalog!' });
     assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 0); assert.strictEqual(leads.length, 0);
   });
+  await test('a virtual-assistant pitch sent as a tour request is held', async () => {
+    const r = await send({ ...good, first_name: 'Dana', last_name: 'Moss', email: 'dana@va4agents.com', phone: '(339) 555-0187',
+      message: "Hi, this is Dana with VA4Agents. I'm reaching out to see if you're looking for any additional support in your business. We can assist with administrative tasks, lead prospecting, database management and even AI automations. We help business owners offload their day-to-day tasks so they can focus on growing their businesses. Are you currently looking for any help?" });
+    assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 0); assert.strictEqual(leads.length, 0);
+  });
+  await test('a renter who mentions office work and a work email still goes through', async () => {
+    const r = await send({ ...good, email: 'treed@wegmans.com', message: 'Relocating with Wegmans in March. I do administrative work downtown and need a studio with parking.' });
+    assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 1);
+  });
   await test('a real enquiry with a Zillow link still goes through', async () => {
     const r = await send({ ...good, message: 'Is the 2 bed still available? Saw it on https://www.zillow.com/homedetails/123' });
     assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 1);
