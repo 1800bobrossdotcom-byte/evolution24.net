@@ -19,6 +19,12 @@ https://www.evolution24.net/* https://evolution24.net/:splat 301!
 /deals/charlotte-square https://www.charlottesquareroc.com/availability/ 301
 /employers/charlotte-square https://www.charlottesquareroc.com/employers/ 301
 /review https://g.page/r/CZn4J6gmovw8EBM/review 301
+/qr/card/ /properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-card#available 302
+/qr/flyer/ /properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-flyer#available 302
+/qr/print/ /properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-print#available 302
+/qr/card /properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-card#available 302
+/qr/flyer /properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-flyer#available 302
+/qr/print /properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-print#available 302
 /about-us /about-us/ 301
 /contact-us /contact-us/ 301
 /faqs /faqs/ 301

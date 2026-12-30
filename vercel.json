@@ -418,6 +418,36 @@
    "permanent": true
   },
   {
+   "source": "/qr/card",
+   "destination": "/properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-card#available",
+   "permanent": false
+  },
+  {
+   "source": "/qr/card/",
+   "destination": "/properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-card#available",
+   "permanent": false
+  },
+  {
+   "source": "/qr/flyer",
+   "destination": "/properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-flyer#available",
+   "permanent": false
+  },
+  {
+   "source": "/qr/flyer/",
+   "destination": "/properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-flyer#available",
+   "permanent": false
+  },
+  {
+   "source": "/qr/print",
+   "destination": "/properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-print#available",
+   "permanent": false
+  },
+  {
+   "source": "/qr/print/",
+   "destination": "/properties/?utm_source=qr&utm_medium=print&utm_campaign=outreach-print#available",
+   "permanent": false
+  },
+  {
    "source": "/wp-admin/(.*)",
    "destination": "/",
    "permanent": true

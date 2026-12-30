@@ -2617,6 +2617,15 @@ REDIRECTS = [("/home/", "/"), ("/feed/", "/"), ("/comments/feed/", "/"),
              # Google Business Profile's review form, so the link can change without reprinting anything
              ("/review/", "https://g.page/r/CZn4J6gmovw8EBM/review")]
 
+# Printed QR codes (tools/qr): a short address per piece of print, sent on to the available
+# homes with campaign tags, so the dashboard's Campaigns panel counts scans and enquiries for
+# each. Temporary redirects, so a phone that scanned once does not keep an old destination
+# if one is changed later: the printed code never needs reprinting.
+QR_DEST = "/properties/?utm_source=qr&utm_medium=print&utm_campaign={}#available"
+QR_LINKS = [("/qr/card/", QR_DEST.format("outreach-card")),
+            ("/qr/flyer/", QR_DEST.format("outreach-flyer")),
+            ("/qr/print/", QR_DEST.format("outreach-print"))]
+
 
 def legacy_stub(kind):
     table = LEGACY_PIDS if kind == "pid" else LEGACY_UIDS
@@ -2635,6 +2644,7 @@ def legacy_stub(kind):
 
 def redirect_stub(to):
     full = to if to.startswith("http") else SITE + to  # a page here, or another site (Charlotte Square's)
+    to, full = esc(to), esc(full)
     return f"""<!doctype html>
 <html lang="en-US"><head><meta charset="utf-8"><title>Moved | {NAME}</title>
 <meta name="robots" content="noindex, follow"><link rel="canonical" href="{full}">
@@ -2770,6 +2780,9 @@ def vercel_json():
         for old, new in table.items():
             redirects.append({"source": source, "has": [{"type": "query", "key": key, "value": old}],
                               "destination": new, "permanent": True})
+    for a, b in QR_LINKS:
+        redirects += [{"source": a.rstrip("/"), "destination": b, "permanent": False},
+                      {"source": a, "destination": b, "permanent": False}]
     redirects += [{"source": "/wp-admin/(.*)", "destination": "/", "permanent": True},
                   {"source": "/wp-login.php", "destination": "/", "permanent": True}]
     headers = [{"source": "/(.*)", "headers": [{"key": k, "value": v} for k, v in SECURITY_HEADERS]}]
@@ -2799,6 +2812,7 @@ def redirects_file():
              "https://www.evolution24.net/* https://evolution24.net/:splat 301!"]
     lines += [f"{a} {b} 301" for a, b in REDIRECTS]
     lines += [f"{a.rstrip('/')} {b} 301" for a, b in REDIRECTS]
+    lines += [f"{a} {b} 302" for a, b in QR_LINKS] + [f"{a.rstrip('/')} {b} 302" for a, b in QR_LINKS]
     lines += ["/about-us /about-us/ 301", "/contact-us /contact-us/ 301", "/faqs /faqs/ 301", "/properties /properties/ 301",
               "/wp-admin/* / 301", "/wp-login.php / 301"]
     return "\n".join(lines) + "\n"
@@ -2870,7 +2884,7 @@ def main():
     write("404.html", not_found())
     write("property-detail/index.html", legacy_stub("pid"))
     write("unit-detail/index.html", legacy_stub("uid"))
-    for a, b in REDIRECTS:
+    for a, b in REDIRECTS + QR_LINKS:
         if a.endswith("/") and "feed" not in a and a != "/home/":
             write(a.strip("/") + "/index.html", redirect_stub(b))
 
