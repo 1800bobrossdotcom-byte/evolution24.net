@@ -363,18 +363,6 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "125"
-    }
-   ],
-   "destination": "/properties/biltmore/#units",
-   "permanent": true
-  },
-  {
-   "source": "/unit-detail/",
-   "has": [
-    {
-     "type": "query",
-     "key": "uid",
      "value": "132"
     }
    ],

@@ -82,7 +82,7 @@
      "beds": 0,
      "baths": 1,
      "sqft": 400,
-     "rent": 1475,
+     "rent": 1395,
      "note": "Furnished"
     },
     {
@@ -91,7 +91,8 @@
      "beds": 0,
      "baths": 1,
      "sqft": 450,
-     "rent": 1195
+     "rent": 1430,
+     "note": "Furnished"
     },
     {
      "uid": 49,
@@ -199,14 +200,6 @@
    ],
    "units": [
     {
-     "uid": 125,
-     "unit": "7",
-     "beds": 0,
-     "baths": 1,
-     "sqft": 365,
-     "rent": 1195
-    },
-    {
      "uid": 132,
      "unit": "20",
      "beds": 1,
@@ -310,7 +303,7 @@
     2095,
     3995
    ],
-   "rent_as_of": "2026-12-29",
+   "rent_as_of": "2026-12-30",
    "leasing": {
     "name": "Tatum Hartmann",
     "phone": "(585) 748-5588",

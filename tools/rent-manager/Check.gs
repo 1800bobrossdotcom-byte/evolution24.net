@@ -30,7 +30,7 @@ const WEBSITE = [
   { id: 1, name: "301 Central Avenue", units: [[6, "6"]] },
   { id: 6, name: "145 South Fitzhugh", units: [[34, "1-1"], [40, "2-3"], [48, "4-2"], [49, "4-3"]] },
   { id: 8, name: "Water Street", units: [[102, "107IL"], [68, "203RV"], [80, "403RV"], [88, "505RV"]] },
-  { id: 9, name: "The Biltmore", units: [[125, "7"], [132, "20"]] },
+  { id: 9, name: "The Biltmore", units: [[132, "20"]] },
   { id: 11, name: "181 St. Paul", units: [[167, "3E"], [170, "4C"]] },
   { id: 12, name: "Charlotte Square", units: [] },
   { id: 2, name: "2215 James Street", units: [] },
