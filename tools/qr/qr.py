@@ -14,9 +14,9 @@ import segno
 
 INK = "#151613"
 CODES = {
-    "business-card": "https://evolution24.net/qr/card",
-    "flyer": "https://evolution24.net/qr/flyer",
-    "other-print": "https://evolution24.net/qr/print",
+    "business-card": "https://evolution24.net/qr/card/",
+    "flyer": "https://evolution24.net/qr/flyer/",
+    "other-print": "https://evolution24.net/qr/print/",
 }
 
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "qr-out")
