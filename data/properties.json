@@ -24,16 +24,7 @@
     "Central air",
     "Furnished or unfurnished"
    ],
-   "units": [
-    {
-     "uid": 6,
-     "unit": "6",
-     "beds": 2,
-     "baths": 1,
-     "rent": 1800,
-     "note": "Furnished"
-    }
-   ],
+   "units": [],
    "geo": [
     43.1624,
     -77.60901
@@ -303,7 +294,7 @@
     2095,
     3995
    ],
-   "rent_as_of": "2026-12-30",
+   "rent_as_of": "2026-12-31",
    "leasing": {
     "name": "Tatum Hartmann",
     "phone": "(585) 748-5588",

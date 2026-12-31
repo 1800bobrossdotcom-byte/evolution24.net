@@ -19,7 +19,7 @@
 - [Apartments in Geneva, NY](https://evolution24.net/apartments/geneva-ny/)
 
 ## Properties (11)
-- [301 Central Avenue](https://evolution24.net/properties/301-central-avenue/): 301 Central Avenue, Rochester, NY 14605. 1–2 bedrooms. 1 available, from $1,800/mo.
+- [301 Central Avenue](https://evolution24.net/properties/301-central-avenue/): 301 Central Avenue, Rochester, NY 14605. 1–2 bedrooms. fully leased.
 - [145 South Fitzhugh](https://evolution24.net/properties/145-south-fitzhugh-street/): 145 South Fitzhugh Street, Rochester, NY 14608. Studios and 1 bedrooms. 4 available, from $1,195/mo.
 - [Water Street](https://evolution24.net/properties/water-street/): 168–176 North Water Street, Rochester, NY 14604. Studios to 3 bedrooms. 4 available, from $1,600/mo.
 - [The Biltmore](https://evolution24.net/properties/biltmore/): 357 Alexander Street, Rochester, NY 14607. Furnished studios. 1 available, from $1,515/mo.
@@ -43,7 +43,6 @@
 - 181 St. Paul, Rochester: unit 3E, 1 bed · 1 bath, 1050 sq ft, $1,695/mo. Apply: https://evolution24.net/properties/181-st-paul-street/?unit=167&interest=apply#enquire
 - Water Street, Rochester: unit 505RV, 1 bed · 1 bath, 807 sq ft, $1,700/mo. Apply: https://evolution24.net/properties/water-street/?unit=88&interest=apply#enquire
 - Water Street, Rochester: unit 107IL, 1 bed · 1 bath, 775 sq ft, $1,750/mo. Apply: https://evolution24.net/properties/water-street/?unit=102&interest=apply#enquire
-- 301 Central Avenue, Rochester: unit 6, 2 bed · 1 bath, $1,800/mo. Apply: https://evolution24.net/properties/301-central-avenue/?unit=6&interest=apply#enquire
 - 379 South Main, Geneva: unit 2, 3 bed · 1 bath, $2,400/mo. Apply: https://evolution24.net/properties/379-south-main-street/?unit=152&interest=apply#enquire
 
 ## Notes

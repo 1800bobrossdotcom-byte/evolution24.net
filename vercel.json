@@ -255,18 +255,6 @@
     {
      "type": "query",
      "key": "uid",
-     "value": "6"
-    }
-   ],
-   "destination": "/properties/301-central-avenue/#units",
-   "permanent": true
-  },
-  {
-   "source": "/unit-detail/",
-   "has": [
-    {
-     "type": "query",
-     "key": "uid",
      "value": "34"
     }
    ],

@@ -6,12 +6,7 @@
    "city": "Rochester",
    "region": "rochester",
    "pid": 1,
-   "units": {
-    "6": {
-     "label": "Unit 6 · 2 bed · $1,800/mo",
-     "bedrooms": "2"
-    }
-   }
+   "units": {}
   },
   "145-south-fitzhugh-street": {
    "name": "145 South Fitzhugh",
@@ -172,7 +167,7 @@
  "office_phone": "585-759-7117",
  "office_address": "176 N Water Street, Rochester, NY 14604",
  "units_as_of": "2026-12-31",
- "open_units": 13,
+ "open_units": 12,
  "holiday_promo": {
   "from": "2026-12-01",
   "until": "2026-12-31",
