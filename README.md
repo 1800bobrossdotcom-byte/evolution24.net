@@ -773,6 +773,28 @@ node scripts/test-pay-report.cjs                  # the report against real, fil
 PREVIEW=out node scripts/test-pay-report.cjs      # and a picture of each tab (Playwright)
 ```
 
+**Timecards from the field app.** `tools/pay-log/Timecards.gs` lets the Evolution24 Field app (Caliper)
+write timer hours into the pay logs. When someone stops a timer, or an entry on their timesheet is added,
+changed or deleted, the app sends their whole day (hours per property) and the script writes it into that
+day's row of their pay log: in the free slots, named as the pay log's property list names them ("301 Central
+Ave" goes in as "301 Central Avenue"; time with no property as Evolution24 Admin). Each slot it writes carries
+a cell note starting "Caliper"; it only ever rewrites those, so hours typed by hand are never touched, and
+sending a day again changes nothing. Delete a slot's note to keep it as typed. It writes only to Google Sheets
+named "Pay Log" (not the template) in the pay-logs folder set at the top of the script. Setup is at the top of
+the file: a standalone Apps Script project with `tools/pay-log/timecards.appsscript.json` as its manifest,
+deployed as a web app (execute as me, access anyone; a token keeps everyone else out), then its address and
+token pasted into the app under Integrations → Google timecards, where each person is linked to their pay log.
+It also reads: the hours people type into their pay logs go back to the app's timesheet (only typed slots,
+never the app's own, so nothing counts twice; nothing read is ever written back).
+
+**Ownership.** Evolution24 Field and `tools/pay-log/Timecards.gs` are part of Caliper, proprietary
+software of Gianni Arone and Declan Mulligan (Caliper). Evolution24
+Properties uses them at no charge under a white-label license and does not own them.
+
+```
+node scripts/test-timecards.cjs                   # the script against a pay log from make.py (Python with openpyxl)
+```
+
 ## Things to check before launch
 
 **Rents and availability come from Rent Manager** once the availability job has its two
@@ -986,7 +1008,8 @@ tools/instagram/         the Instagram launch kit: make.py draws it, captions.md
 tools/ads/                the Facebook and Instagram ads, pictures and videos: ads.py the Now renting set,
                          deals.py a special's (deals.json); contacts.json, who each ad names, is kept out of git
 tools/pay-log/           the staff pay logs (Excel for Google Sheets): make.py writes them, test.py checks the sums;
-                         Report.gs is the master labor report (Apps Script) that reads them all
+                         Report.gs is the master labor report (Apps Script) that reads them all;
+                         Timecards.gs writes the field app's timer hours into them
 sitemap.xml robots.txt llms.txt speculation-rules.json site.webmanifest .well-known/security.txt
 vercel.json .vercelignore       Vercel: headers, redirects, what not to deploy
 _headers _redirects             the same headers and redirects for Cloudflare Pages / Netlify
