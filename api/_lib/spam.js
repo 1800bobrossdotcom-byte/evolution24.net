@@ -80,6 +80,11 @@ const STRONG = [
   /\blead prospecting\b/, /\b(offload|delegate|outsource) (your|their) (day[- ]to[- ]day |daily |admin(istrative)? )?(tasks|work|operations)\b/,
   /\bdatabase management\b/, /\b(administrative|admin|back[- ]office) (tasks|support|services)\b/, /\bcold (calling|outreach)\b/,
   /\bappointment setting\b/, /\b(offshore|remote) (staff|staffing|team|talent)\b/,
+  // Business-to-business pitches of any kind ("we help thousands of organizations like yours").
+  /\b(organi[sz]ations|companies|businesses|firms|property managers|landlords) like yours\b/,
+  /\bwe help (thousands|hundreds|organi[sz]ations|companies|businesses|property managers|landlords)\b/,
+  /\b(connect|put) me (in touch )?(with|to) (the|your) (person (in charge|responsible)|decision[- ]maker)\b/,
+  /\b(cpr|first aid|lifeguard|osha|safety) (certifications?|training|courses?)\b/,
 ];
 const SOFT = [
   /\byour (website|site|business|company|brand|online presence)\b/, /\bdear (sir|madam|owner|business owner|website owner|team)\b/,
@@ -90,6 +95,8 @@ const SOFT = [
   /\bjust a (quick |friendly )?(reminder|follow[- ]up)\b/, /\bunsubscribe\b/, /\bopt[- ]out\b/, /\bnot spam\b/,
   /\bbusiness owners?\b/, /\bgrow(ing)? (your|their) business(es)?\b/, /\b(additional|extra) support\b/,
   /\bare you (currently )?(looking for|in need of) (any )?(additional |extra )?(help|support|assistance)\b/,
+  /\bsave (up to )?\d+ ?%/, /\bthe person (in charge|responsible) (of|for)\b/, /\bhave (them|him|her) (call|contact|email|reach) (me|out)\b/,
+  /\b(call|reach) me directly\b/,
 ];
 const URLS = /(?:https?:\/\/|www\.)[^\s<>"']+|\b[a-z0-9][a-z0-9-]{0,62}\.(?:com|net|org|info|biz|io|co|ru|su|cn|top|xyz|site|online|shop|store|click|link|live|pro|app|dev|me|us|uk|in|tk|ua|pl|de|br|ly|gl|gd|to)\b(?:\/[^\s]*)?/gi;
 const MARKUP = /<a\s|href\s*=|\[url|\[link/i;

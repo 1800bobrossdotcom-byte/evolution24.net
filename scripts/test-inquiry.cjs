@@ -198,6 +198,11 @@ const readJson = (req) => new Promise((resolve) => { let b = ''; req.on('data', 
     const r = await send({ ...good, email: 'treed@wegmans.com', message: 'Relocating with Wegmans in March. I do administrative work downtown and need a studio with parking.' });
     assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 1);
   });
+  await test('a safety-certification pitch ("organizations like yours") is held', async () => {
+    const r = await send({ ...good, first_name: 'Pat', last_name: 'Lane', email: 'pat@example.com', phone: '954-555-0142',
+      message: "Hi there, I'm Pat with SafetyCo. We help thousands of organizations like yours save up to 50% on safety certifications: CPR & First Aid and more. Can you connect me to the person in charge of your safety certifications? Please have them call me directly." });
+    assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 0); assert.strictEqual(leads.length, 0);
+  });
   await test('a real enquiry with a Zillow link still goes through', async () => {
     const r = await send({ ...good, message: 'Is the 2 bed still available? Saw it on https://www.zillow.com/homedetails/123' });
     assert.strictEqual(r.status, 202); assert.strictEqual(mails.length, 1);
